@@ -768,10 +768,12 @@
           <div>
             <label>المنصب</label>
             <select id="staffPositionInput">
-              <option value="">معلم / معلم جامعي</option>
+              <option value="">-- اختر المنصب --</option>
               <option value="مدير المدرسة">مدير المدرسة</option>
               <option value="معاون 1">معاون 1</option>
               <option value="معاون 2">معاون 2</option>
+              <option value="معلم">معلم</option>
+              <option value="معلم جامعي">معلم جامعي</option>
             </select>
           </div>
           <div>
@@ -915,10 +917,12 @@
             <div>
               <label>المنصب</label>
               <select id="tf_position">
-                <option value="">معلم / معلم جامعي</option>
+                <option value="">-- اختر المنصب --</option>
                 <option value="مدير المدرسة">مدير المدرسة</option>
                 <option value="معاون 1">معاون 1</option>
                 <option value="معاون 2">معاون 2</option>
+                <option value="معلم">معلم</option>
+                <option value="معلم جامعي">معلم جامعي</option>
               </select>
             </div>
             <div>
@@ -1118,7 +1122,7 @@
   };
   const CLOUD_DB_PATH = "alhadbaa_school_results_v2_data";
 
-  const CURRENT_APP_VERSION = "v1.2";
+  const CURRENT_APP_VERSION = "v1.3";
   const LINK_VERSION_DB_PATH = "alhadbaa_school_active_version";
 
   const INITIAL_PAGE_TITLE = document.title;
@@ -1128,7 +1132,7 @@
     ACADEMIC_YEARS_LIST.push(`${y} - ${y + 1}`);
   }
 
-  const STAFF_POSITIONS_LIST = ["مدير المدرسة", "معاون 1", "معاون 2"];
+  const STAFF_POSITIONS_LIST = ["مدير المدرسة", "معاون 1", "معاون 2", "معلم", "معلم جامعي"];
 
   const STAFF_SPECIALTIES_LIST = [
     "التربية الإسلامية",
@@ -1208,7 +1212,7 @@
       {
         id: "STF-102",
         name: "أ. سارة علي",
-        position: "",
+        position: "معلم",
         specialty: "اللغة الإنجليزية",
         pin: "2222",
         subjects: ["اللغة الإنجليزية"],
@@ -1274,6 +1278,12 @@
     if (!local) return "";
     if (local.startsWith("07")) return "964" + local.slice(1);
     return local;
+  }
+
+  function normalizeStaffPositionValue(rawPos) {
+    const val = (rawPos || "").trim();
+    if (!val || val === "معلم / معلم جامعي") return "معلم";
+    return val;
   }
 
   function normalizeSubjectsOrderForGrades(dataObj) {
@@ -1364,11 +1374,18 @@
     parsed.settings.adminNote = parsed.settings.adminNote !== undefined
       ? parsed.settings.adminNote
       : DEFAULT_DATA.settings.adminNote;
-    parsed.staff = Array.isArray(parsed.staff) ? parsed.staff.map(m => ({
-      ...m,
-      position: m.position !== undefined ? m.position : (m.infoForm && m.infoForm.position) || "",
-      specialty: m.specialty !== undefined ? m.specialty : (m.infoForm && m.infoForm.specialty) || ""
-    })) : [];
+    parsed.staff = Array.isArray(parsed.staff) ? parsed.staff.map(m => {
+      const rawPos = m.position !== undefined ? m.position : (m.infoForm && m.infoForm.position) || "";
+      const normPos = normalizeStaffPositionValue(rawPos);
+      const nextInfo = Object.assign({}, m.infoForm || {});
+      if (nextInfo.position) nextInfo.position = normalizeStaffPositionValue(nextInfo.position);
+      return {
+        ...m,
+        position: normPos,
+        specialty: m.specialty !== undefined ? m.specialty : (m.infoForm && m.infoForm.specialty) || "",
+        infoForm: nextInfo
+      };
+    }) : [];
     parsed.teacherMonthlyLogs = parsed.teacherMonthlyLogs || {};
     parsed.yearlySnapshots = parsed.yearlySnapshots || {};
     parsed.students = parsed.students.map(st => ({
@@ -1907,7 +1924,7 @@
     sortedStaff.forEach(member => {
       const posVal = member.position || (member.infoForm && member.infoForm.position) || "";
       const specVal = member.specialty || (member.infoForm && member.infoForm.specialty) || "";
-      const posHtml = posVal ? `<span class="position-tag">${posVal}</span>` : `<span style="color:#64748b;">معلم / معلم جامعي</span>`;
+      const posHtml = posVal ? `<span class="position-tag">${posVal}</span>` : `<span style="color:#64748b;">—</span>`;
       const specHtml = specVal ? `<span class="specialty-tag">${specVal}</span>` : `<span style="color:#64748b;">—</span>`;
       const subsHtml = (member.subjects || []).map(s => `<span class="pill-tag">${s}</span>`).join(" ");
       const clsHtml = (member.classIds || []).map(cid => {

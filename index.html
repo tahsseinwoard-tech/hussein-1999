@@ -192,6 +192,20 @@
       overflow-x: auto;
       margin-top: 10px;
     }
+    .seq-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: #eaf2f8;
+      border: 1px solid #b6d4ea;
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 12px;
+    }
     .score-input {
       width: 58px;
       padding: 5px;
@@ -432,13 +446,25 @@
     }
     .student-meta {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
       background: #f0f6fb;
       padding: 12px;
       border-radius: 10px;
       margin-bottom: 14px;
       font-size: 14px;
+      align-items: center;
+    }
+    .card-seq-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #b6d4ea;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: bold;
+      color: var(--primary);
     }
 
     .sheet-footer-row {
@@ -540,43 +566,68 @@
       text-align: center;
       white-space: nowrap;
     }
-    table.daily-excel-table thead th.day-col-th,
+    table.daily-excel-table thead th.day-col-th {
+      background: #1a5276;
+      color: #fff;
+      width: 30px;
+      min-width: 30px;
+      max-width: 34px;
+      padding: 4px 2px;
+    }
     table.daily-excel-table thead th.lesson-col-th {
       background: #1a5276;
       color: #fff;
+      width: 38px;
+      min-width: 38px;
     }
     table.daily-excel-table thead th.class-col-th {
       background: #d4e6f1;
       color: #154360;
-      min-width: 96px;
+      min-width: 88px;
     }
     table.daily-excel-table thead th.teacher-col-th {
       background: #eaf2f8;
       color: #1a5276;
-      min-width: 96px;
+      min-width: 88px;
     }
     table.daily-excel-table td.day-merged-cell {
       background: #eef5fb;
       color: #1a5276;
       font-weight: bold;
-      font-size: 13px;
-      min-width: 72px;
+      font-size: 12px;
+      width: 30px;
+      min-width: 30px;
+      max-width: 34px;
+      padding: 4px 2px;
       vertical-align: middle;
+    }
+    .vertical-day-text {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0;
+      line-height: 1.05;
+      font-weight: bold;
+      font-size: 11px;
+      margin: auto;
     }
     table.daily-excel-table td.lesson-num-cell {
       background: #f8fafc;
       font-weight: bold;
       color: #1a5276;
-      min-width: 52px;
+      width: 38px;
+      min-width: 38px;
     }
     table.daily-excel-table tr.day-group-end td {
       border-bottom: 2px solid #1a5276;
     }
     .daily-cell-select {
       width: 100%;
-      min-width: 90px;
-      padding: 4px 4px;
-      font-size: 12px;
+      min-width: 82px;
+      padding: 3px 3px;
+      font-size: 11.5px;
       font-weight: bold;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
@@ -676,13 +727,76 @@
         font-size: 12px !important;
       }
 
+      body.printing-daily-schedule {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 6mm;
+      }
+      body.printing-daily-schedule .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
       body.printing-daily-schedule .container > *:not(#protectedWorkspace) { display: none !important; }
       body.printing-daily-schedule #protectedWorkspace > *:not(#dailyScheduleTab) { display: none !important; }
-      body.printing-daily-schedule .daily-excel-wrap { overflow: visible !important; border: 1px solid #000 !important; }
-      body.printing-daily-schedule table.daily-excel-table { width: 100% !important; font-size: 10px !important; }
+      body.printing-daily-schedule #dailyScheduleTab > .daily-schedule-card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 6px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      body.printing-daily-schedule .daily-schedule-header-bar {
+        padding: 5px 8px !important;
+        margin-bottom: 6px !important;
+        font-size: 14px !important;
+      }
+      body.printing-daily-schedule .daily-excel-wrap {
+        overflow: visible !important;
+        border: 1px solid #000 !important;
+      }
+      body.printing-daily-schedule table.daily-excel-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 7.5pt !important;
+      }
       body.printing-daily-schedule table.daily-excel-table th,
-      body.printing-daily-schedule table.daily-excel-table td { padding: 3px 3px !important; }
-      body.printing-daily-schedule .daily-cell-select { border: none !important; padding: 1px !important; font-size: 10px !important; appearance: none; -webkit-appearance: none; background: transparent !important; }
+      body.printing-daily-schedule table.daily-excel-table td {
+        padding: 1.5px 1px !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+      }
+      body.printing-daily-schedule table.daily-excel-table thead th.day-col-th,
+      body.printing-daily-schedule table.daily-excel-table td.day-merged-cell {
+        width: 18px !important;
+        min-width: 18px !important;
+        max-width: 18px !important;
+      }
+      body.printing-daily-schedule .vertical-day-text {
+        font-size: 7pt !important;
+        line-height: 1 !important;
+      }
+      body.printing-daily-schedule table.daily-excel-table thead th.lesson-col-th,
+      body.printing-daily-schedule table.daily-excel-table td.lesson-num-cell {
+        width: 22px !important;
+        min-width: 22px !important;
+      }
+      body.printing-daily-schedule .daily-cell-select {
+        border: none !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        font-size: 7.2pt !important;
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent !important;
+      }
     }
   </style>
 </head>
@@ -1209,6 +1323,7 @@
           <table>
             <thead>
               <tr>
+                <th>التسلسل</th>
                 <th>الرمز السري</th>
                 <th>اسم التلميذ</th>
                 <th>الصف والشعبة</th>
@@ -1297,7 +1412,7 @@
   };
   const CLOUD_DB_PATH = "alhadbaa_school_results_v2_data";
 
-  const CURRENT_APP_VERSION = "v1.7";
+  const CURRENT_APP_VERSION = "v1.8";
   const LINK_VERSION_DB_PATH = "alhadbaa_school_active_version";
 
   const INITIAL_PAGE_TITLE = document.title;
@@ -1573,6 +1688,24 @@
 
   function compareArabicNames(a, b) {
     return (a || "").trim().localeCompare((b || "").trim(), "ar");
+  }
+
+  function normalizeArabicComparableName(name) {
+    return (name || "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي");
+  }
+
+  function getStudentSequenceNumber(studentId, classId = null) {
+    const baseList = [...appData.students].sort((a, b) => compareArabicNames(a.name, b.name));
+    const scopedList = classId
+      ? baseList.filter(s => s.classId === classId)
+      : baseList;
+    const idx = scopedList.findIndex(s => s.id === studentId);
+    return idx >= 0 ? idx + 1 : 1;
   }
 
   function normalizeLocalZeroSeven(rawPhone) {
@@ -2657,7 +2790,7 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th>التسلسل</th>
               <th>اسم التلميذ</th>
               <th>تشرين الأول</th>
               <th>تشرين الثاني</th>
@@ -2677,7 +2810,7 @@
         const s = st.scores[subject];
         html += `
           <tr data-student-id="${st.id}">
-            <td>${toArabicDigits(idx + 1)}</td>
+            <td><span class="seq-chip">${toArabicDigits(idx + 1)}</span></td>
             <td><strong>${st.name}</strong></td>
             <td><input type="text" inputmode="decimal" class="teacher-week-input" data-lmonth="oct" value="${toArabicDigits(s.oct ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
             <td><input type="text" inputmode="decimal" class="teacher-week-input" data-lmonth="nov" value="${toArabicDigits(s.nov ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
@@ -2699,7 +2832,7 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th>التسلسل</th>
               <th>اسم التلميذ</th>
               <th>س١</th>
               <th>س٢</th>
@@ -2721,7 +2854,7 @@
 
         html += `
           <tr data-student-id="${st.id}">
-            <td>${toArabicDigits(idx + 1)}</td>
+            <td><span class="seq-chip">${toArabicDigits(idx + 1)}</span></td>
             <td><strong>${st.name}</strong></td>
             <td><input type="text" inputmode="decimal" class="teacher-week-input" data-tfield="w1" value="${toArabicDigits(rec.w1 ?? "")}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}', this)" /></td>
             <td><input type="text" inputmode="decimal" class="teacher-week-input" data-tfield="w2" value="${toArabicDigits(rec.w2 ?? "")}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}', this)" /></td>
@@ -3048,6 +3181,24 @@
     if (!name || !classId) {
       alert("يرجى إدخال اسم التلميذ واختيار الصف والشعبة.");
       return;
+    }
+
+    const comparableNewName = normalizeArabicComparableName(name);
+    const duplicateMatches = (appData.students || []).filter(s =>
+      s.id !== editingStudentId && normalizeArabicComparableName(s.name) === comparableNewName
+    );
+
+    if (duplicateMatches.length > 0) {
+      const firstDup = duplicateMatches[0];
+      const dupCls = appData.classes.find(c => c.id === firstDup.classId);
+      const dupClassText = dupCls ? ` (${dupCls.name})` : "";
+      showToast(`⚠️ تنبيه: اسم التلميذ "${name}" مسجل مسبقاً${dupClassText}!`, true);
+      const proceed = confirm(
+        `⚠️ تنبيه: يوجد تلميذ مسجل مسبقاً بنفس الاسم:\n• ${firstDup.name}${dupClassText}\n\nهل تريد المتابعة وحفظ الاسم رغم التكرار؟`
+      );
+      if (!proceed) {
+        return;
+      }
     }
 
     if (editingStudentId) {
@@ -3401,38 +3552,44 @@
     const search = document.getElementById("searchStudentInput").value.trim();
     tbody.innerHTML = "";
 
-    [...appData.students]
+    const filteredList = [...appData.students]
       .sort((a, b) => compareArabicNames(a.name, b.name))
       .filter(st => filterClass === "ALL" || st.classId === filterClass)
-      .filter(st => !search || st.name.includes(search))
-      .forEach(st => {
-        const cls = appData.classes.find(c => c.id === st.classId);
-        const outcome = evaluateStudentOutcome(st);
-        const waUrl = buildWhatsAppLink(st);
-        const localPhone = normalizeLocalZeroSeven(st.phone || "");
-        const round2Tag = outcome.passedViaRound2 ? ` <small style="color:#1e8449;">(دور ثانٍ)</small>` : "";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><code>${toArabicDigits(st.id)}</code></td>
-          <td><strong>${st.name}</strong><br><small style="color:#666;">${localPhone || "بدون رقم"}</small></td>
-          <td>${cls ? cls.name : "-"}</td>
-          <td><span class="badge ${outcome.badge}">${outcome.label}</span>${round2Tag}</td>
-          <td>
-            <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
-              <a href="${waUrl}" target="_blank" class="btn btn-whatsapp btn-sm">واتساب</a>
-              <button class="btn btn-primary btn-sm" onclick="exportSingleStudentPdf('${st.id}')">تصدير PDF</button>
-            </div>
-          </td>
-          <td>
-            <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" onclick="openGradeEditor('${st.id}')">رصد الدرجات</button>
-              <button class="btn btn-warning btn-sm" onclick="startEditStudent('${st.id}')">✏️ تعديل</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteStudent('${st.id}')">حذف</button>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+      .filter(st => !search || st.name.includes(search));
+
+    filteredList.forEach((st, idx) => {
+      const cls = appData.classes.find(c => c.id === st.classId);
+      const outcome = evaluateStudentOutcome(st);
+      const waUrl = buildWhatsAppLink(st);
+      const localPhone = normalizeLocalZeroSeven(st.phone || "");
+      const round2Tag = outcome.passedViaRound2 ? ` <small style="color:#1e8449;">(دور ثانٍ)</small>` : "";
+      const seqNum = (filterClass !== "ALL" && !search)
+        ? (idx + 1)
+        : getStudentSequenceNumber(st.id, filterClass !== "ALL" ? filterClass : null);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><span class="seq-chip">${toArabicDigits(seqNum)}</span></td>
+        <td><code>${toArabicDigits(st.id)}</code></td>
+        <td><strong>${st.name}</strong><br><small style="color:#666;">${localPhone || "بدون رقم"}</small></td>
+        <td>${cls ? cls.name : "-"}</td>
+        <td><span class="badge ${outcome.badge}">${outcome.label}</span>${round2Tag}</td>
+        <td>
+          <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+            <a href="${waUrl}" target="_blank" class="btn btn-whatsapp btn-sm">واتساب</a>
+            <button class="btn btn-primary btn-sm" onclick="exportSingleStudentPdf('${st.id}')">تصدير PDF</button>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="openGradeEditor('${st.id}')">رصد الدرجات</button>
+            <button class="btn btn-warning btn-sm" onclick="startEditStudent('${st.id}')">✏️ تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteStudent('${st.id}')">حذف</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
   }
 
   function deleteStudent(studentId) {
@@ -3671,6 +3828,7 @@
     const allowFinalSum = outcome.label === "ناجح" || outcome.label === "راسب";
     const shareUrl = getStudentShareUrl(student.id);
     const qrSrc = `https://quickchart.io/qr?size=160&text=${encodeURIComponent(shareUrl)}`;
+    const studentSeq = getStudentSequenceNumber(student.id, student.classId);
 
     let sumLowerMid = 0;
     let hasLowerMid = false;
@@ -3880,6 +4038,7 @@
         </div>
 
         <div class="student-meta">
+          <div class="card-seq-field"><span>التسلسل:</span> <span class="seq-chip">${toArabicDigits(studentSeq)}</span></div>
           <div><strong>اسم التلميذ:</strong> ${student.name}</div>
           <div><strong>الصف والشعبة:</strong> ${cls ? cls.name : "-"}</div>
           <div><strong>النتيجة النهائية:</strong> <span class="badge ${outcome.badge}">${outcome.label}</span>${decisionBadgeHtml}</div>
@@ -3995,7 +4154,7 @@
     }
 
     let html = `<table class="daily-excel-table" id="dailyScheduleExcelTable"><thead><tr>`;
-    html += `<th class="day-col-th" rowspan="2">اليوم</th>`;
+    html += `<th class="day-col-th" rowspan="2"><span class="vertical-day-text">اليوم</span></th>`;
     html += `<th class="lesson-col-th" rowspan="2">الدرس</th>`;
     DAILY_CLASS_SLOTS.forEach(slot => {
       html += `<th class="class-col-th">${slot.label}</th>`;
@@ -4017,7 +4176,7 @@
         const isLastOfDay = idx === DAILY_SCHEDULE_LESSONS.length - 1;
         html += `<tr class="${isLastOfDay ? "day-group-end" : ""}">`;
         if (isFirstOfDay) {
-          html += `<td class="day-merged-cell" rowspan="6">${day}</td>`;
+          html += `<td class="day-merged-cell" rowspan="6"><span class="vertical-day-text">${day}</span></td>`;
         }
         html += `<td class="lesson-num-cell">${toArabicDigits(lessonNum)}</td>`;
 

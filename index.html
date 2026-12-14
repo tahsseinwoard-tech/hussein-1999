@@ -557,12 +557,12 @@
       width: max-content;
       min-width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 11.5px;
     }
     table.daily-excel-table th,
     table.daily-excel-table td {
       border: 1px solid #94a3b8;
-      padding: 4px 5px;
+      padding: 4px 3px;
       text-align: center;
       white-space: nowrap;
     }
@@ -584,15 +584,25 @@
       padding: 4px 1px;
       vertical-align: middle;
     }
-    table.daily-excel-table thead th.class-col-th {
+    table.daily-excel-table thead th.class-merged-th {
       background: #d4e6f1;
       color: #154360;
-      min-width: 88px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    table.daily-excel-table thead th.sub-col-th {
+      background: #d4e6f1;
+      color: #154360;
+      min-width: 64px;
+      width: 68px;
+      font-size: 11px;
     }
     table.daily-excel-table thead th.teacher-col-th {
       background: #eaf2f8;
       color: #1a5276;
-      min-width: 88px;
+      min-width: 64px;
+      width: 68px;
+      font-size: 11px;
     }
     table.daily-excel-table td.day-merged-cell {
       background: #eef5fb;
@@ -602,7 +612,7 @@
       width: 28px;
       min-width: 28px;
       max-width: 30px;
-      padding: 4px 1px;
+      padding: 5px 1px;
       vertical-align: middle;
     }
     .rotated-vertical-word {
@@ -621,16 +631,16 @@
       width: 28px;
       min-width: 28px;
       max-width: 30px;
-      padding: 4px 1px;
+      padding: 5px 1px;
     }
     table.daily-excel-table tr.day-group-end td {
       border-bottom: 2px solid #1a5276;
     }
     .daily-cell-select {
       width: 100%;
-      min-width: 82px;
-      padding: 3px 3px;
-      font-size: 11.5px;
+      min-width: 60px;
+      padding: 2px 2px;
+      font-size: 11px;
       font-weight: bold;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
@@ -653,10 +663,10 @@
     }
     .conflict-flag {
       display: block;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: bold;
       color: #c0392b;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .teacher-form-modal-card {
@@ -730,13 +740,17 @@
         font-size: 12px !important;
       }
 
+      body.printing-teacher-portal .container > *:not(#teacherWorkspace) { display: none !important; }
+      body.printing-teacher-portal #teacherWorkspace { margin: 0 !important; padding: 0 !important; }
+      body.printing-teacher-portal #teacherWorkspace .card { border: 1px solid #000 !important; box-shadow: none !important; }
+
       body.printing-daily-schedule {
         margin: 0 !important;
         padding: 0 !important;
       }
       @page {
         size: A4 landscape;
-        margin: 6mm;
+        margin: 5mm;
       }
       body.printing-daily-schedule .container {
         max-width: 100% !important;
@@ -750,14 +764,14 @@
         border: 1px solid #000 !important;
         box-shadow: none !important;
         margin: 0 !important;
-        padding: 6px !important;
+        padding: 5px !important;
         page-break-inside: avoid;
         break-inside: avoid;
       }
       body.printing-daily-schedule .daily-schedule-header-bar {
-        padding: 5px 8px !important;
-        margin-bottom: 6px !important;
-        font-size: 14px !important;
+        padding: 4px 8px !important;
+        margin-bottom: 5px !important;
+        font-size: 13px !important;
       }
       body.printing-daily-schedule .daily-excel-wrap {
         overflow: visible !important;
@@ -767,11 +781,11 @@
         width: 100% !important;
         min-width: 0 !important;
         table-layout: fixed !important;
-        font-size: 7.5pt !important;
+        font-size: 7.2pt !important;
       }
       body.printing-daily-schedule table.daily-excel-table th,
       body.printing-daily-schedule table.daily-excel-table td {
-        padding: 1.5px 1px !important;
+        padding: 2.2px 1px !important;
         white-space: normal !important;
         word-break: break-word !important;
       }
@@ -779,13 +793,13 @@
       body.printing-daily-schedule table.daily-excel-table td.day-merged-cell,
       body.printing-daily-schedule table.daily-excel-table thead th.lesson-col-th,
       body.printing-daily-schedule table.daily-excel-table td.lesson-num-cell {
-        width: 18px !important;
-        min-width: 18px !important;
-        max-width: 18px !important;
-        padding: 1px 0 !important;
+        width: 20px !important;
+        min-width: 20px !important;
+        max-width: 20px !important;
+        padding: 2px 0 !important;
       }
       body.printing-daily-schedule .rotated-vertical-word {
-        font-size: 7.5pt !important;
+        font-size: 7.2pt !important;
         white-space: nowrap !important;
       }
       body.printing-daily-schedule .daily-cell-select {
@@ -793,7 +807,7 @@
         padding: 0 !important;
         min-width: 0 !important;
         width: 100% !important;
-        font-size: 7.2pt !important;
+        font-size: 7pt !important;
         appearance: none;
         -webkit-appearance: none;
         background: transparent !important;
@@ -872,7 +886,13 @@
   <!-- واجهة المعلمين المعزولة -->
   <div id="teacherWorkspace" class="hidden">
     <div class="card">
-      <h2 id="teacherPanelTitle">واجهة المعلم — إدخال الدرجات</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #eaf2f8; padding-bottom:8px; margin-bottom:14px;">
+        <h2 id="teacherPanelTitle" style="margin:0; border:none; padding:0;">واجهة المعلم — إدخال الدرجات</h2>
+        <div id="adminTeacherExportBar" class="hidden no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportAdminTeacherPortalPdf()">📄 تصدير PDF</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportAdminTeacherPortalExcel()">📊 تصدير إكسل</button>
+        </div>
+      </div>
       <p id="teacherScopeNotice" style="font-size:13px; color:var(--muted); margin-top:0;"></p>
 
       <div class="grid">
@@ -897,7 +917,7 @@
       <div id="teacherSubViewTitle" style="font-weight:bold; color:var(--primary); margin:10px 0 6px;"></div>
       <div class="table-wrap" id="teacherGradesTableWrap"></div>
 
-      <div class="actions-row">
+      <div class="actions-row no-print">
         <button class="btn btn-success" onclick="saveCurrentTeacherGrades()">💾 حفظ وترحيل الدرجات إلى بطاقة التلميذ</button>
       </div>
     </div>
@@ -1413,7 +1433,7 @@
   };
   const CLOUD_DB_PATH = "alhadbaa_school_results_v2_data";
 
-  const CURRENT_APP_VERSION = "v1.8";
+  const CURRENT_APP_VERSION = "v1.9";
   const LINK_VERSION_DB_PATH = "alhadbaa_school_active_version";
 
   const INITIAL_PAGE_TITLE = document.title;
@@ -1499,7 +1519,6 @@
     { key: "apr", label: "صفحة شهر نيسان" }
   ];
 
-  /* إعدادات جدول الدروس اليومية (٢٠ عموداً: اليوم، الدرس، و٩ صفوف/شعب مع عمود معلم لكل منها) */
   const DAILY_SCHEDULE_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
   const DAILY_SCHEDULE_LESSONS = [1, 2, 3, 4, 5, 6];
   const DAILY_CLASS_SLOTS = [
@@ -2063,6 +2082,7 @@
     document.title = INITIAL_PAGE_TITLE;
     activePdfStudentName = "";
     document.body.classList.remove("printing-teacher-form");
+    document.body.classList.remove("printing-teacher-portal");
     document.body.classList.remove("printing-daily-schedule");
   });
 
@@ -2183,12 +2203,15 @@
       return;
     }
 
+    const adminExportBar = document.getElementById("adminTeacherExportBar");
+
     if (isAuthenticated && isAdminTeacherPreview) {
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("protectedWorkspace").classList.add("hidden");
       document.getElementById("adminNav").classList.add("hidden");
       document.getElementById("teacherNav").classList.remove("hidden");
       document.getElementById("returnToAdminBtn").classList.remove("hidden");
+      if (adminExportBar) adminExportBar.classList.remove("hidden");
       document.getElementById("teacherWorkspace").classList.remove("hidden");
       document.getElementById("teacherBadgeText").textContent = "معاينة / رصد إداري — واجهة المعلمين";
       document.getElementById("teacherPanelTitle").textContent = "واجهة المعلمين — معاينة ورصد إداري";
@@ -2196,6 +2219,8 @@
       initAdminTeacherPreviewPortal();
       return;
     }
+
+    if (adminExportBar) adminExportBar.classList.add("hidden");
 
     if (loggedInStaffId) {
       const staffMember = (appData.staff || []).find(m => m.id === loggedInStaffId);
@@ -2613,7 +2638,7 @@
     appData.classes.forEach(cls => {
       clsSel.innerHTML += `<option value="${cls.id}">${cls.name} (الصف ${toArabicDigits(cls.grade)})</option>`;
     });
-    document.getElementById("teacherScopeNotice").textContent = "وضع المعاينة والرصد الإداري: يمكنك استعراض وإدخال درجات جميع الصفوف والمواد بالأرقام العربية.";
+    document.getElementById("teacherScopeNotice").textContent = "وضع المعاينة والرصد الإداري: يمكنك استعراض وإدخال درجات جميع الصفوف والمواد بالأرقام العربية وتصديرها.";
     populateTeacherSubjectsForCurrentStaff();
   }
 
@@ -2638,6 +2663,99 @@
     const posText = staffMember.position ? ` | المنصب: ${formatPositionLabelArabic(staffMember.position)}` : "";
     document.getElementById("teacherScopeNotice").textContent = `المواد المسندة لك: (${allowedSubsText})${specText}${posText} — إدخال الدرجات بالأرقام العربية (١، ٢، ٣...).`;
     populateTeacherSubjectsForCurrentStaff();
+  }
+
+  function exportAdminTeacherPortalPdf() {
+    if (!isAuthenticated || !isAdminTeacherPreview) return;
+    const classId = document.getElementById("teacherClassSelect").value;
+    const subject = document.getElementById("teacherSubjectSelect").value;
+    const cls = appData.classes.find(c => c.id === classId);
+    const titlePart = `سجل_المعلمين_${cls ? cls.name : ""}_${subject || ""}`;
+    document.title = sanitizePdfFileName(titlePart);
+    document.body.classList.add("printing-teacher-portal");
+    window.print();
+  }
+
+  function exportAdminTeacherPortalExcel() {
+    if (!isAuthenticated || !isAdminTeacherPreview) return;
+    const classId = document.getElementById("teacherClassSelect").value;
+    const subject = document.getElementById("teacherSubjectSelect").value;
+    const cls = appData.classes.find(c => c.id === classId);
+    if (!cls || !subject) {
+      alert("يرجى اختيار الصف والمادة أولاً.");
+      return;
+    }
+
+    const classStudents = appData.students
+      .filter(st => st.classId === classId)
+      .sort((a, b) => compareArabicNames(a.name, b.name));
+
+    const isLower = cls.grade <= 4;
+    const monthInfo = TEACHER_MONTH_PAGES.find(m => m.key === currentTeacherMonth) || TEACHER_MONTH_PAGES[0];
+    const sheetHeading = isLower
+      ? `${appData.settings.schoolName} — سجل درجات الصفوف الأولية (${cls.name} - ${subject})`
+      : `${appData.settings.schoolName} — ${monthInfo.label} (${cls.name} - ${subject})`;
+
+    const headers = isLower
+      ? ["التسلسل", "اسم التلميذ", "تشرين الأول", "تشرين الثاني", "كانون الأول", "آذار", "نيسان"]
+      : ["التسلسل", "اسم التلميذ", "س١", "س٢", "س٣", "س٤", "مجموع الأسابيع", "الامتحان التحريري", "الدرجة النهائية"];
+
+    const rows = [headers];
+    classStudents.forEach((st, idx) => {
+      if (isLower) {
+        const s = (st.scores && st.scores[subject]) || {};
+        rows.push([
+          toArabicDigits(idx + 1),
+          st.name,
+          formatDisplayGradeArabic(s.oct),
+          formatDisplayGradeArabic(s.nov),
+          formatDisplayGradeArabic(s.dec),
+          formatDisplayGradeArabic(s.mar),
+          formatDisplayGradeArabic(s.apr)
+        ]);
+      } else {
+        const rec = getTeacherMonthRecord(st.id, subject, currentTeacherMonth);
+        const calc = computeTeacherMonthRow(rec);
+        rows.push([
+          toArabicDigits(idx + 1),
+          st.name,
+          formatDisplayGradeArabic(rec.w1),
+          formatDisplayGradeArabic(rec.w2),
+          formatDisplayGradeArabic(rec.w3),
+          formatDisplayGradeArabic(rec.w4),
+          calc.weeksSum !== "" ? toArabicDigits(calc.weeksSum) : "-",
+          formatDisplayGradeArabic(rec.exam),
+          calc.monthFinal !== "" ? toArabicDigits(calc.monthFinal) : "-"
+        ]);
+      }
+    });
+
+    let htmlTable = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body dir="rtl">
+        <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma,Arial,sans-serif;">
+          <tr><td colspan="${headers.length}" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:15px;">${sheetHeading}</td></tr>
+    `;
+
+    rows.forEach((r, rIdx) => {
+      const bg = rIdx === 0 ? "#d4e6f1" : "#ffffff";
+      const fw = rIdx === 0 ? "bold" : "normal";
+      htmlTable += `<tr style="background:${bg}; font-weight:${fw};">`;
+      r.forEach(cellVal => {
+        htmlTable += `<td>${cellVal}</td>`;
+      });
+      htmlTable += `</tr>`;
+    });
+
+    htmlTable += `</table></body></html>`;
+    const blob = new Blob(["\ufeff" + htmlTable], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${sanitizePdfFileName(`سجل_المعلمين_${cls.name}_${subject}`)}_${new Date().toISOString().slice(0,10)}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير سجل المعلمين بصيغة إكسل ✅");
   }
 
   function populateTeacherSubjectsForCurrentStaff() {
@@ -4158,13 +4276,12 @@
     html += `<th class="day-col-th" rowspan="2"><span class="rotated-vertical-word">اليوم</span></th>`;
     html += `<th class="lesson-col-th" rowspan="2"><span class="rotated-vertical-word">الدرس</span></th>`;
     DAILY_CLASS_SLOTS.forEach(slot => {
-      html += `<th class="class-col-th">${slot.label}</th>`;
-      html += `<th class="teacher-col-th">المعلم</th>`;
+      html += `<th class="class-merged-th" colspan="2">${slot.label}</th>`;
     });
     html += `</tr><tr>`;
     DAILY_CLASS_SLOTS.forEach(() => {
-      html += `<th class="class-col-th" style="font-size:11px;">المادة</th>`;
-      html += `<th class="teacher-col-th" style="font-size:11px;">المعلم</th>`;
+      html += `<th class="sub-col-th">المادة</th>`;
+      html += `<th class="teacher-col-th">المعلم</th>`;
     });
     html += `</tr></thead><tbody>`;
 

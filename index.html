@@ -569,16 +569,20 @@
     table.daily-excel-table thead th.day-col-th {
       background: #1a5276;
       color: #fff;
-      width: 30px;
-      min-width: 30px;
-      max-width: 34px;
-      padding: 4px 2px;
+      width: 28px;
+      min-width: 28px;
+      max-width: 30px;
+      padding: 4px 1px;
+      vertical-align: middle;
     }
     table.daily-excel-table thead th.lesson-col-th {
       background: #1a5276;
       color: #fff;
-      width: 38px;
-      min-width: 38px;
+      width: 28px;
+      min-width: 28px;
+      max-width: 30px;
+      padding: 4px 1px;
+      vertical-align: middle;
     }
     table.daily-excel-table thead th.class-col-th {
       background: #d4e6f1;
@@ -595,30 +599,29 @@
       color: #1a5276;
       font-weight: bold;
       font-size: 12px;
-      width: 30px;
-      min-width: 30px;
-      max-width: 34px;
-      padding: 4px 2px;
+      width: 28px;
+      min-width: 28px;
+      max-width: 30px;
+      padding: 4px 1px;
       vertical-align: middle;
     }
-    .vertical-day-text {
-      writing-mode: vertical-rl;
-      text-orientation: upright;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      letter-spacing: 0;
-      line-height: 1.05;
+    .rotated-vertical-word {
+      display: inline-block;
+      transform: rotate(-90deg);
+      white-space: nowrap;
       font-weight: bold;
-      font-size: 11px;
+      font-size: 12px;
+      line-height: 1;
       margin: auto;
     }
     table.daily-excel-table td.lesson-num-cell {
       background: #f8fafc;
       font-weight: bold;
       color: #1a5276;
-      width: 38px;
-      min-width: 38px;
+      width: 28px;
+      min-width: 28px;
+      max-width: 30px;
+      padding: 4px 1px;
     }
     table.daily-excel-table tr.day-group-end td {
       border-bottom: 2px solid #1a5276;
@@ -773,19 +776,17 @@
         word-break: break-word !important;
       }
       body.printing-daily-schedule table.daily-excel-table thead th.day-col-th,
-      body.printing-daily-schedule table.daily-excel-table td.day-merged-cell {
+      body.printing-daily-schedule table.daily-excel-table td.day-merged-cell,
+      body.printing-daily-schedule table.daily-excel-table thead th.lesson-col-th,
+      body.printing-daily-schedule table.daily-excel-table td.lesson-num-cell {
         width: 18px !important;
         min-width: 18px !important;
         max-width: 18px !important;
+        padding: 1px 0 !important;
       }
-      body.printing-daily-schedule .vertical-day-text {
-        font-size: 7pt !important;
-        line-height: 1 !important;
-      }
-      body.printing-daily-schedule table.daily-excel-table thead th.lesson-col-th,
-      body.printing-daily-schedule table.daily-excel-table td.lesson-num-cell {
-        width: 22px !important;
-        min-width: 22px !important;
+      body.printing-daily-schedule .rotated-vertical-word {
+        font-size: 7.5pt !important;
+        white-space: nowrap !important;
       }
       body.printing-daily-schedule .daily-cell-select {
         border: none !important;
@@ -4154,8 +4155,8 @@
     }
 
     let html = `<table class="daily-excel-table" id="dailyScheduleExcelTable"><thead><tr>`;
-    html += `<th class="day-col-th" rowspan="2"><span class="vertical-day-text">اليوم</span></th>`;
-    html += `<th class="lesson-col-th" rowspan="2">الدرس</th>`;
+    html += `<th class="day-col-th" rowspan="2"><span class="rotated-vertical-word">اليوم</span></th>`;
+    html += `<th class="lesson-col-th" rowspan="2"><span class="rotated-vertical-word">الدرس</span></th>`;
     DAILY_CLASS_SLOTS.forEach(slot => {
       html += `<th class="class-col-th">${slot.label}</th>`;
       html += `<th class="teacher-col-th">المعلم</th>`;
@@ -4176,7 +4177,7 @@
         const isLastOfDay = idx === DAILY_SCHEDULE_LESSONS.length - 1;
         html += `<tr class="${isLastOfDay ? "day-group-end" : ""}">`;
         if (isFirstOfDay) {
-          html += `<td class="day-merged-cell" rowspan="6"><span class="vertical-day-text">${day}</span></td>`;
+          html += `<td class="day-merged-cell" rowspan="6"><span class="rotated-vertical-word">${day}</span></td>`;
         }
         html += `<td class="lesson-num-cell">${toArabicDigits(lessonNum)}</td>`;
 

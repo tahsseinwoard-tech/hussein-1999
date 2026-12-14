@@ -441,7 +441,6 @@
       font-size: 14px;
     }
 
-    /* في الاتجاه RTL: أول عنصر يظهر في اليمين، والأوسط في المنتصف، والأخير في اليسار */
     .sheet-footer-row {
       display: flex;
       justify-content: space-between;
@@ -477,6 +476,133 @@
       font-weight: bold;
       font-size: 14px;
       text-align: left;
+    }
+
+    /* تنسيق جدول الدروس اليومية الأفقي بأسلوب الإكسل */
+    .daily-schedule-card {
+      border: 2px solid var(--primary);
+    }
+    .daily-schedule-header-bar {
+      text-align: center;
+      background: linear-gradient(90deg, #1a5276, #2471a3, #1a5276);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+    }
+    .daily-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #dce1e7;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .daily-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .daily-conflict-banner {
+      background: #fadbd8;
+      border: 1px solid #e6b0aa;
+      color: #922b21;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .daily-excel-wrap {
+      overflow-x: auto;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      background: #fff;
+    }
+    table.daily-excel-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.daily-excel-table th,
+    table.daily-excel-table td {
+      border: 1px solid #94a3b8;
+      padding: 4px 5px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.daily-excel-table thead th.day-col-th,
+    table.daily-excel-table thead th.lesson-col-th {
+      background: #1a5276;
+      color: #fff;
+    }
+    table.daily-excel-table thead th.class-col-th {
+      background: #d4e6f1;
+      color: #154360;
+      min-width: 96px;
+    }
+    table.daily-excel-table thead th.teacher-col-th {
+      background: #eaf2f8;
+      color: #1a5276;
+      min-width: 96px;
+    }
+    table.daily-excel-table td.day-merged-cell {
+      background: #eef5fb;
+      color: #1a5276;
+      font-weight: bold;
+      font-size: 13px;
+      min-width: 72px;
+      vertical-align: middle;
+    }
+    table.daily-excel-table td.lesson-num-cell {
+      background: #f8fafc;
+      font-weight: bold;
+      color: #1a5276;
+      min-width: 52px;
+    }
+    table.daily-excel-table tr.day-group-end td {
+      border-bottom: 2px solid #1a5276;
+    }
+    .daily-cell-select {
+      width: 100%;
+      min-width: 90px;
+      padding: 4px 4px;
+      font-size: 12px;
+      font-weight: bold;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+    }
+    .daily-cell-select.teacher-select {
+      background: #fcfdfd;
+      color: #1a5276;
+    }
+    .daily-cell-select.conflict-cell {
+      border: 2px solid #c0392b !important;
+      background: #fadbd8 !important;
+      color: #8b0000 !important;
+    }
+    .daily-cell-select.locked-cell {
+      background: #f1f5f9;
+      cursor: default;
+    }
+    .conflict-flag {
+      display: block;
+      font-size: 10px;
+      font-weight: bold;
+      color: #c0392b;
+      margin-top: 2px;
     }
 
     .teacher-form-modal-card {
@@ -549,6 +675,14 @@
         padding: 5px 7px !important;
         font-size: 12px !important;
       }
+
+      body.printing-daily-schedule .container > *:not(#protectedWorkspace) { display: none !important; }
+      body.printing-daily-schedule #protectedWorkspace > *:not(#dailyScheduleTab) { display: none !important; }
+      body.printing-daily-schedule .daily-excel-wrap { overflow: visible !important; border: 1px solid #000 !important; }
+      body.printing-daily-schedule table.daily-excel-table { width: 100% !important; font-size: 10px !important; }
+      body.printing-daily-schedule table.daily-excel-table th,
+      body.printing-daily-schedule table.daily-excel-table td { padding: 3px 3px !important; }
+      body.printing-daily-schedule .daily-cell-select { border: none !important; padding: 1px !important; font-size: 10px !important; appearance: none; -webkit-appearance: none; background: transparent !important; }
     }
   </style>
 </head>
@@ -570,6 +704,7 @@
     <button onclick="switchTab('staffTab', this)">٢. كادر المدرسة</button>
     <button onclick="switchTab('studentsTab', this)">٣. التلاميذ والدرجات</button>
     <button onclick="switchTab('parentTab', this)">٤. معاينة بطاقة ولي الأمر</button>
+    <button onclick="switchTab('dailyScheduleTab', this)">٥. جدول الدروس اليومية</button>
     <button type="button" onclick="openAdminTeacherPreview()">👨‍🏫 واجهة المعلمين</button>
     <button class="logout-btn" onclick="logoutAdmin()">🔒 خروج</button>
   </div>
@@ -1118,6 +1253,30 @@
       <div id="parentCardContainer"></div>
     </div>
 
+    <!-- التبويب ٥: جدول الدروس اليومية -->
+    <div id="dailyScheduleTab" class="hidden">
+      <div class="card daily-schedule-card">
+        <div class="daily-schedule-header-bar">جدول الدروس اليومية</div>
+
+        <div class="daily-toolbar no-print">
+          <div class="daily-toolbar-group">
+            <button type="button" class="btn btn-success btn-sm" onclick="saveDailySchedule()">💾 حفظ الجدول</button>
+            <button type="button" class="btn btn-warning btn-sm" id="toggleDailyEditBtn" onclick="toggleDailyScheduleEditMode()">✏️ تعديل الجدول</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearDailySchedule()">🗑️ مسح الجدول</button>
+          </div>
+          <div class="daily-toolbar-group">
+            <button type="button" class="btn btn-primary btn-sm" onclick="exportDailySchedulePdf()">📄 تصدير PDF</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportDailyScheduleExcel()">📊 تصدير إكسل</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportDailyScheduleWord()">📝 تصدير وورد</button>
+          </div>
+        </div>
+
+        <div id="dailyConflictBanner" class="daily-conflict-banner hidden"></div>
+
+        <div class="daily-excel-wrap" id="dailyScheduleTableWrap"></div>
+      </div>
+    </div>
+
   </div>
 
 </div>
@@ -1138,7 +1297,7 @@
   };
   const CLOUD_DB_PATH = "alhadbaa_school_results_v2_data";
 
-  const CURRENT_APP_VERSION = "v1.6";
+  const CURRENT_APP_VERSION = "v1.7";
   const LINK_VERSION_DB_PATH = "alhadbaa_school_active_version";
 
   const INITIAL_PAGE_TITLE = document.title;
@@ -1224,6 +1383,114 @@
     { key: "apr", label: "صفحة شهر نيسان" }
   ];
 
+  /* إعدادات جدول الدروس اليومية (٢٠ عموداً: اليوم، الدرس، و٩ صفوف/شعب مع عمود معلم لكل منها) */
+  const DAILY_SCHEDULE_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
+  const DAILY_SCHEDULE_LESSONS = [1, 2, 3, 4, 5, 6];
+  const DAILY_CLASS_SLOTS = [
+    { key: "first_a", label: "الأول أ", grade: 1 },
+    { key: "first_b", label: "الأول ب", grade: 1 },
+    { key: "second", label: "الثاني", grade: 2 },
+    { key: "third", label: "الثالث", grade: 3 },
+    { key: "fourth_a", label: "الرابع أ", grade: 4 },
+    { key: "fourth_b", label: "الرابع ب", grade: 4 },
+    { key: "fifth", label: "الخامس", grade: 5 },
+    { key: "sixth_a", label: "السادس أ", grade: 6 },
+    { key: "sixth_b", label: "السادس ب", grade: 6 }
+  ];
+
+  const SUBJECT_SHORT_MAP = {
+    "التربية الإسلامية": "إسلامية",
+    "اللغة العربية": "عربي",
+    "القراءة العربية": "عربي",
+    "اللغة الإنجليزية": "E",
+    "الرياضيات": "رياضيات",
+    "الاجتماعيات": "اجتماعيات",
+    "التاريخ": "اجتماعيات",
+    "العلوم": "علوم",
+    "التربية الأخلاقية": "أخلاقية",
+    "الأخلاقية": "أخلاقية",
+    "التربية الفنية": "فنية",
+    "التربية الرياضية": "رياضة"
+  };
+
+  function getShortSubjectName(fullSubject) {
+    const clean = (fullSubject || "").trim();
+    if (!clean) return "";
+    return SUBJECT_SHORT_MAP[clean] || clean;
+  }
+
+  function buildTeacherShortNamesMap(staffList) {
+    const sorted = [...(staffList || [])].sort((a, b) => compareArabicNames(a.name, b.name));
+    const parsed = sorted.map(member => {
+      const fullName = ((member.infoForm && member.infoForm.fullName) || member.name || "").trim();
+      const cleaned = fullName.replace(/^(أ\.|أستاذ|الأستاذ|معلم|معلمة)\s+/u, "").trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      const firstName = parts[0] || cleaned || fullName;
+      const fatherInitial = parts[1] ? parts[1].charAt(0) : "";
+      return {
+        id: member.id,
+        fullName: member.name || fullName,
+        firstName,
+        fatherInitial
+      };
+    });
+
+    const firstNameCounts = {};
+    parsed.forEach(p => {
+      firstNameCounts[p.firstName] = (firstNameCounts[p.firstName] || 0) + 1;
+    });
+
+    const mapById = {};
+    const labelToIds = {};
+    parsed.forEach(p => {
+      let shortLabel = p.firstName;
+      if (firstNameCounts[p.firstName] > 1 && p.fatherInitial) {
+        shortLabel = `${p.firstName} ${p.fatherInitial}`;
+      }
+      mapById[p.id] = shortLabel;
+      if (!labelToIds[shortLabel]) labelToIds[shortLabel] = [];
+      labelToIds[shortLabel].push(p.id);
+    });
+
+    return { items: parsed, mapById, labelToIds };
+  }
+
+  function createEmptyDailyScheduleState() {
+    const state = {};
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      state[day] = {};
+      DAILY_SCHEDULE_LESSONS.forEach(lessonNum => {
+        state[day][lessonNum] = {};
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          state[day][lessonNum][slot.key] = { subject: "", teacherId: "" };
+        });
+      });
+    });
+    return state;
+  }
+
+  function sanitizeDailyScheduleState(rawSchedule) {
+    const base = createEmptyDailyScheduleState();
+    if (!rawSchedule || typeof rawSchedule !== "object") return base;
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      if (!rawSchedule[day]) return;
+      DAILY_SCHEDULE_LESSONS.forEach(lessonNum => {
+        const dayLesson = rawSchedule[day][lessonNum] || rawSchedule[day][String(lessonNum)];
+        if (!dayLesson) return;
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          const cell = dayLesson[slot.key];
+          if (cell && typeof cell === "object") {
+            base[day][lessonNum][slot.key] = {
+              subject: cell.subject || "",
+              teacherId: cell.teacherId || ""
+            };
+          }
+        });
+      });
+    });
+    return base;
+  }
+
   const DEFAULT_DATA = {
     settings: {
       schoolName: "مدرسة الحدباء الابتدائية المختلطة",
@@ -1300,7 +1567,8 @@
       }
     ],
     teacherMonthlyLogs: {},
-    yearlySnapshots: {}
+    yearlySnapshots: {},
+    dailySchedule: createEmptyDailyScheduleState()
   };
 
   function compareArabicNames(a, b) {
@@ -1434,6 +1702,7 @@
     }) : [];
     parsed.teacherMonthlyLogs = parsed.teacherMonthlyLogs || {};
     parsed.yearlySnapshots = parsed.yearlySnapshots || {};
+    parsed.dailySchedule = sanitizeDailyScheduleState(parsed.dailySchedule);
     parsed.students = parsed.students.map(st => ({
       ...st,
       decisionPoints: Number(st.decisionPoints || 0),
@@ -1450,6 +1719,7 @@
   let editingStaffId = null;
   let activePdfStudentName = "";
   let currentTeacherMonth = "oct";
+  let isDailyScheduleEditing = true;
   let isAuthenticated = sessionStorage.getItem("alhadbaa_auth_ok") === "1";
   let loggedInStaffId = sessionStorage.getItem("alhadbaa_staff_id") || "";
   let isAdminTeacherPreview = false;
@@ -1550,6 +1820,9 @@
       populateClassSelects();
       renderStudentsList();
       renderStaffTable();
+      if (!document.getElementById("dailyScheduleTab").classList.contains("hidden")) {
+        renderDailyScheduleTable();
+      }
       if (!document.getElementById("parentTab").classList.contains("hidden")) {
         const curSel = document.getElementById("previewStudentSelect").value;
         populatePreviewSelect();
@@ -1656,6 +1929,7 @@
     document.title = INITIAL_PAGE_TITLE;
     activePdfStudentName = "";
     document.body.classList.remove("printing-teacher-form");
+    document.body.classList.remove("printing-daily-schedule");
   });
 
   function updateAuthHints() {
@@ -2528,7 +2802,7 @@
   }
 
   function switchTab(tabId, btn) {
-    ["settingsTab", "staffTab", "studentsTab", "parentTab"].forEach(id => {
+    ["settingsTab", "staffTab", "studentsTab", "parentTab", "dailyScheduleTab"].forEach(id => {
       document.getElementById(id).classList.add("hidden");
     });
     document.getElementById(tabId).classList.remove("hidden");
@@ -2542,6 +2816,8 @@
       populatePreviewSelect();
     } else if (tabId === "staffTab") {
       renderStaffManagementUI();
+    } else if (tabId === "dailyScheduleTab") {
+      renderDailyScheduleTable();
     } else if (tabId === "settingsTab") {
       populateAdvisorSelectOptions();
       renderClassesTable();
@@ -2586,7 +2862,8 @@
       classes: JSON.parse(JSON.stringify(appData.classes)),
       staff: JSON.parse(JSON.stringify(appData.staff)),
       students: JSON.parse(JSON.stringify(appData.students)),
-      teacherMonthlyLogs: JSON.parse(JSON.stringify(appData.teacherMonthlyLogs || {}))
+      teacherMonthlyLogs: JSON.parse(JSON.stringify(appData.teacherMonthlyLogs || {})),
+      dailySchedule: JSON.parse(JSON.stringify(appData.dailySchedule || createEmptyDailyScheduleState()))
     };
 
     appData.settings.academicYear = selectedYear;
@@ -2597,6 +2874,7 @@
       appData.staff = JSON.parse(JSON.stringify(snap.staff || appData.staff));
       appData.students = JSON.parse(JSON.stringify(snap.students || []));
       appData.teacherMonthlyLogs = JSON.parse(JSON.stringify(snap.teacherMonthlyLogs || {}));
+      appData.dailySchedule = sanitizeDailyScheduleState(snap.dailySchedule);
     } else {
       appData.students = clearScoresOnlyForNewYear(appData.students);
       appData.teacherMonthlyLogs = {};
@@ -3637,9 +3915,295 @@
       document.getElementById("settingsTab").classList.add("hidden");
       document.getElementById("staffTab").classList.add("hidden");
       document.getElementById("studentsTab").classList.add("hidden");
+      document.getElementById("dailyScheduleTab").classList.add("hidden");
       document.getElementById("teacherWorkspace").classList.add("hidden");
       document.getElementById("parentTab").classList.remove("hidden");
     }
+  }
+
+  /* ==================== دوال جدول الدروس اليومية ==================== */
+  function getSubjectsForDailySlot(slotGrade) {
+    const baseList = SUBJECTS_BY_GRADE[slotGrade] || ALL_MASTER_SUBJECTS;
+    const set = new Set(baseList);
+    (appData.students || []).forEach(st => {
+      const cls = appData.classes.find(c => c.id === st.classId);
+      if (cls && cls.grade === slotGrade) {
+        Object.keys(st.scores || {}).forEach(s => set.add(s));
+      }
+    });
+    return Array.from(set).map(fullSub => ({
+      fullName: fullSub,
+      shortName: getShortSubjectName(fullSub)
+    }));
+  }
+
+  function analyzeDailyScheduleConflicts() {
+    if (!appData.dailySchedule) appData.dailySchedule = createEmptyDailyScheduleState();
+    const teacherInfo = buildTeacherShortNamesMap(appData.staff);
+    const conflictCells = new Set();
+    const messages = [];
+
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      DAILY_SCHEDULE_LESSONS.forEach(lessonNum => {
+        const byTeacher = {};
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          const cell = (appData.dailySchedule[day] && appData.dailySchedule[day][lessonNum] && appData.dailySchedule[day][lessonNum][slot.key]) || {};
+          const tid = (cell.teacherId || "").trim();
+          if (!tid) return;
+          if (!byTeacher[tid]) byTeacher[tid] = [];
+          byTeacher[tid].push(slot);
+        });
+
+        Object.keys(byTeacher).forEach(tid => {
+          const slotsList = byTeacher[tid];
+          if (slotsList.length > 1) {
+            const tName = teacherInfo.mapById[tid] || tid;
+            const classesText = slotsList.map(s => s.label).join(" و ");
+            messages.push(`تحذير تضارب يوم (${day}) — الدرس (${toArabicDigits(lessonNum)}): المعلم (${tName}) مسجل في (${classesText}) في نفس الدرس.`);
+            slotsList.forEach(s => {
+              conflictCells.add(`${day}__${lessonNum}__${s.key}`);
+            });
+          }
+        });
+      });
+    });
+
+    return { conflictCells, messages, teacherInfo };
+  }
+
+  function renderDailyScheduleTable() {
+    const wrap = document.getElementById("dailyScheduleTableWrap");
+    const banner = document.getElementById("dailyConflictBanner");
+    const editBtn = document.getElementById("toggleDailyEditBtn");
+    if (!wrap) return;
+
+    if (!appData.dailySchedule) appData.dailySchedule = createEmptyDailyScheduleState();
+
+    if (editBtn) {
+      editBtn.textContent = isDailyScheduleEditing ? "🔒 قفل التعديل" : "✏️ تعديل الجدول";
+    }
+
+    const { conflictCells, messages, teacherInfo } = analyzeDailyScheduleConflicts();
+    if (banner) {
+      if (messages.length > 0) {
+        banner.classList.remove("hidden");
+        banner.innerHTML = messages.map(m => `<div>⚠️ ${m}</div>`).join("");
+      } else {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
+      }
+    }
+
+    let html = `<table class="daily-excel-table" id="dailyScheduleExcelTable"><thead><tr>`;
+    html += `<th class="day-col-th" rowspan="2">اليوم</th>`;
+    html += `<th class="lesson-col-th" rowspan="2">الدرس</th>`;
+    DAILY_CLASS_SLOTS.forEach(slot => {
+      html += `<th class="class-col-th">${slot.label}</th>`;
+      html += `<th class="teacher-col-th">المعلم</th>`;
+    });
+    html += `</tr><tr>`;
+    DAILY_CLASS_SLOTS.forEach(() => {
+      html += `<th class="class-col-th" style="font-size:11px;">المادة</th>`;
+      html += `<th class="teacher-col-th" style="font-size:11px;">المعلم</th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    const disabledAttr = isDailyScheduleEditing ? "" : "disabled";
+    const lockedCls = isDailyScheduleEditing ? "" : "locked-cell";
+
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      DAILY_SCHEDULE_LESSONS.forEach((lessonNum, idx) => {
+        const isFirstOfDay = idx === 0;
+        const isLastOfDay = idx === DAILY_SCHEDULE_LESSONS.length - 1;
+        html += `<tr class="${isLastOfDay ? "day-group-end" : ""}">`;
+        if (isFirstOfDay) {
+          html += `<td class="day-merged-cell" rowspan="6">${day}</td>`;
+        }
+        html += `<td class="lesson-num-cell">${toArabicDigits(lessonNum)}</td>`;
+
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          const cellData = (appData.dailySchedule[day] && appData.dailySchedule[day][lessonNum] && appData.dailySchedule[day][lessonNum][slot.key]) || { subject: "", teacherId: "" };
+          const slotSubjects = getSubjectsForDailySlot(slot.grade);
+
+          let subOptionsHtml = `<option value="">-- المادة --</option>`;
+          slotSubjects.forEach(subObj => {
+            const selected = cellData.subject === subObj.shortName ? "selected" : "";
+            subOptionsHtml += `<option value="${subObj.shortName}" ${selected}>${subObj.shortName}</option>`;
+          });
+          if (cellData.subject && !slotSubjects.some(s => s.shortName === cellData.subject)) {
+            subOptionsHtml += `<option value="${cellData.subject}" selected>${cellData.subject}</option>`;
+          }
+
+          let teacherOptionsHtml = `<option value="">-- المعلم --</option>`;
+          teacherInfo.items.forEach(tItem => {
+            const shortLbl = teacherInfo.mapById[tItem.id] || tItem.firstName;
+            const selected = cellData.teacherId === tItem.id ? "selected" : "";
+            teacherOptionsHtml += `<option value="${tItem.id}" ${selected}>${shortLbl}</option>`;
+          });
+
+          const cellKey = `${day}__${lessonNum}__${slot.key}`;
+          const isConflict = conflictCells.has(cellKey);
+          const conflictClass = isConflict ? "conflict-cell" : "";
+
+          html += `
+            <td>
+              <select class="daily-cell-select ${lockedCls}" ${disabledAttr} onchange="onDailyCellChange('${day}', ${lessonNum}, '${slot.key}', 'subject', this.value)">
+                ${subOptionsHtml}
+              </select>
+            </td>
+            <td>
+              <select class="daily-cell-select teacher-select ${conflictClass} ${lockedCls}" ${disabledAttr} onchange="onDailyCellChange('${day}', ${lessonNum}, '${slot.key}', 'teacherId', this.value)">
+                ${teacherOptionsHtml}
+              </select>
+              ${isConflict ? `<span class="conflict-flag">⚠️ حصة في نفس الدرس</span>` : ""}
+            </td>
+          `;
+        });
+
+        html += `</tr>`;
+      });
+    });
+
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+  }
+
+  function onDailyCellChange(day, lessonNum, slotKey, field, value) {
+    if (!appData.dailySchedule) appData.dailySchedule = createEmptyDailyScheduleState();
+    if (!appData.dailySchedule[day]) appData.dailySchedule[day] = {};
+    if (!appData.dailySchedule[day][lessonNum]) appData.dailySchedule[day][lessonNum] = {};
+    if (!appData.dailySchedule[day][lessonNum][slotKey]) {
+      appData.dailySchedule[day][lessonNum][slotKey] = { subject: "", teacherId: "" };
+    }
+    appData.dailySchedule[day][lessonNum][slotKey][field] = value;
+
+    const { conflictCells } = analyzeDailyScheduleConflicts();
+    const hasConflictNow = conflictCells.has(`${day}__${lessonNum}__${slotKey}`);
+
+    persistData();
+    renderDailyScheduleTable();
+
+    if (field === "teacherId" && value && hasConflictNow) {
+      showToast("⚠️ تنبيه: هذا المعلم لديه حصة في صف آخر ضمن نفس الدرس من هذا اليوم!", true);
+    }
+  }
+
+  function saveDailySchedule() {
+    persistData();
+    renderDailyScheduleTable();
+    showToast("تم حفظ جدول الدروس اليومية بنجاح ✅");
+  }
+
+  function toggleDailyScheduleEditMode() {
+    isDailyScheduleEditing = !isDailyScheduleEditing;
+    renderDailyScheduleTable();
+    showToast(isDailyScheduleEditing ? "تم فتح وضع تعديل الجدول ✅" : "تم قفل الجدول ومنع التعديل العرضي 🔒");
+  }
+
+  function clearDailySchedule() {
+    if (!confirm("هل أنت متأكد من مسح جميع محتويات جدول الدروس اليومية؟")) return;
+    appData.dailySchedule = createEmptyDailyScheduleState();
+    persistData();
+    renderDailyScheduleTable();
+    showToast("تم مسح جدول الدروس اليومية ✅");
+  }
+
+  function exportDailySchedulePdf() {
+    document.title = sanitizePdfFileName("جدول_الدروس_اليومية");
+    document.body.classList.add("printing-daily-schedule");
+    window.print();
+  }
+
+  function buildDailyScheduleExportRows() {
+    const { teacherInfo } = analyzeDailyScheduleConflicts();
+    const rows = [];
+    const headerRow = ["اليوم", "الدرس"];
+    DAILY_CLASS_SLOTS.forEach(slot => {
+      headerRow.push(slot.label);
+      headerRow.push("المعلم");
+    });
+    rows.push(headerRow);
+
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      DAILY_SCHEDULE_LESSONS.forEach(lessonNum => {
+        const row = [day, toArabicDigits(lessonNum)];
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          const cell = (appData.dailySchedule[day] && appData.dailySchedule[day][lessonNum] && appData.dailySchedule[day][lessonNum][slot.key]) || { subject: "", teacherId: "" };
+          const tShort = cell.teacherId ? (teacherInfo.mapById[cell.teacherId] || "") : "";
+          row.push(cell.subject || "");
+          row.push(tShort);
+        });
+        rows.push(row);
+      });
+    });
+
+    return rows;
+  }
+
+  function exportDailyScheduleExcel() {
+    const rows = buildDailyScheduleExportRows();
+    const schoolTitle = appData.settings.schoolName || "مدرسة الحدباء الابتدائية المختلطة";
+    const yearTitle = toArabicDigits(appData.settings.academicYear || "");
+
+    let htmlTable = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body dir="rtl">
+        <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma,Arial,sans-serif;">
+          <tr><td colspan="20" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:16px;">${schoolTitle} — جدول الدروس اليومية (${yearTitle})</td></tr>
+    `;
+
+    rows.forEach((r, rIdx) => {
+      const bg = rIdx === 0 ? "#d4e6f1" : "#ffffff";
+      const fw = rIdx === 0 ? "bold" : "normal";
+      htmlTable += `<tr style="background:${bg}; font-weight:${fw};">`;
+      r.forEach(cellVal => {
+        htmlTable += `<td>${cellVal}</td>`;
+      });
+      htmlTable += `</tr>`;
+    });
+
+    htmlTable += `</table></body></html>`;
+    const blob = new Blob(["\ufeff" + htmlTable], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `جدول_الدروس_اليومية_${new Date().toISOString().slice(0,10)}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير جدول الدروس اليومية بصيغة إكسل ✅");
+  }
+
+  function exportDailyScheduleWord() {
+    const rows = buildDailyScheduleExportRows();
+    const schoolTitle = appData.settings.schoolName || "مدرسة الحدباء الابتدائية المختلطة";
+    const yearTitle = toArabicDigits(appData.settings.academicYear || "");
+
+    let wordHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body dir="rtl" style="font-family:Tahoma,Arial,sans-serif;">
+        <h2 style="text-align:center; color:#1a5276;">${schoolTitle} — جدول الدروس اليومية (${yearTitle})</h2>
+        <table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse; width:100%; text-align:center; font-size:10pt;">
+    `;
+
+    rows.forEach((r, rIdx) => {
+      const bg = rIdx === 0 ? "#d4e6f1" : "#ffffff";
+      const fw = rIdx === 0 ? "bold" : "normal";
+      wordHtml += `<tr style="background:${bg}; font-weight:${fw};">`;
+      r.forEach(cellVal => {
+        wordHtml += `<td>${cellVal}</td>`;
+      });
+      wordHtml += `</tr>`;
+    });
+
+    wordHtml += `</table></body></html>`;
+    const blob = new Blob(["\ufeff" + wordHtml], { type: "application/msword;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `جدول_الدروس_اليومية_${new Date().toISOString().slice(0,10)}.doc`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير جدول الدروس اليومية بصيغة وورد ✅");
   }
 
   function exportBackup() {

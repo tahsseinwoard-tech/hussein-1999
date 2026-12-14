@@ -207,6 +207,16 @@
       font-size: 15px;
       margin: auto;
     }
+    .decision-custom-input {
+      width: 82px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 14px;
+      border: 1px solid #d68910;
+      border-radius: 8px;
+      background: #fff;
+    }
     .readonly-cell {
       background: #f8fafc;
       font-weight: bold;
@@ -376,7 +386,7 @@
       padding: 10px 12px;
       margin-bottom: 12px;
     }
-    .subject-manage-bar input {
+    .subject-manage-bar input[type="text"] {
       max-width: 260px;
       padding: 7px 10px;
     }
@@ -431,15 +441,21 @@
       font-size: 14px;
     }
 
+    /* في الاتجاه RTL: أول عنصر يظهر في اليمين، والأوسط في المنتصف، والأخير في اليسار */
     .sheet-footer-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 16px;
       margin-top: 18px;
       padding-top: 12px;
       border-top: 1px dashed #bbb;
       flex-wrap: wrap;
+    }
+    .right-advisor-sig {
+      font-weight: bold;
+      font-size: 14px;
+      text-align: right;
     }
     .admin-note-box {
       width: 270px;
@@ -457,14 +473,10 @@
       margin-bottom: 2px;
       font-size: 12px;
     }
-    .left-signatures-pair {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      margin-right: auto;
+    .left-principal-sig {
       font-weight: bold;
       font-size: 14px;
-      padding-top: 8px;
+      text-align: left;
     }
 
     .teacher-form-modal-card {
@@ -1126,7 +1138,7 @@
   };
   const CLOUD_DB_PATH = "alhadbaa_school_results_v2_data";
 
-  const CURRENT_APP_VERSION = "v1.4";
+  const CURRENT_APP_VERSION = "v1.6";
   const LINK_VERSION_DB_PATH = "alhadbaa_school_active_version";
 
   const INITIAL_PAGE_TITLE = document.title;
@@ -1142,7 +1154,7 @@
     if (val === "" || val === null || val === undefined) return "";
     return String(val)
       .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-      .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵٦٧٨٩".indexOf(d)))
       .replace(/٫/g, ".");
   }
 
@@ -1179,23 +1191,6 @@
   for (let y = 2026; y <= 2049; y++) {
     ACADEMIC_YEARS_LIST.push(`${y} - ${y + 1}`);
   }
-
-  const STAFF_POSITIONS_LIST = ["مدير المدرسة", "معاون 1", "معاون 2", "معلم", "معلم جامعي"];
-
-  const STAFF_SPECIALTIES_LIST = [
-    "التربية الإسلامية",
-    "اللغة العربية",
-    "اللغة الإنجليزية",
-    "الرياضيات",
-    "الاجتماعيات",
-    "التاريخ",
-    "العلوم",
-    "التربية الفنية",
-    "التربية الرياضية",
-    "المرشد التربوي",
-    "تربية خاصة",
-    "صفوف أولية"
-  ];
 
   const SUBJECTS_BY_GRADE = {
     1: ["التربية الإسلامية", "اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "التربية الأخلاقية", "العلوم", "التربية الفنية", "التربية الرياضية"],
@@ -2944,7 +2939,7 @@
     return { applied: true, perSubject: tempGrants };
   }
 
-  function addDecisionPointsToStudent(studentId, addAmount) {
+  function applyCustomDecisionPointsToStudent(studentId) {
     const student = appData.students.find(s => s.id === studentId);
     if (!student) return;
     const cls = appData.classes.find(c => c.id === student.classId);
@@ -2953,8 +2948,25 @@
       return;
     }
 
+    const inputEl = document.getElementById("customDecisionInput");
+    const rawVal = inputEl ? inputEl.value.trim() : "";
+    const parsedPts = parseFlexibleNumber(rawVal);
+
+    if (rawVal === "" || isNaN(parsedPts) || parsedPts < 0) {
+      alert("يرجى إدخال رقم صحيح لدرجة القرار (مثل: ٥ أو ١٠).");
+      return;
+    }
+
     const prevPoints = Number(student.decisionPoints || 0);
-    student.decisionPoints = prevPoints + addAmount;
+    student.decisionPoints = parsedPts;
+
+    if (parsedPts === 0) {
+      persistData();
+      renderParentCard(studentId, false);
+      renderStudentsList();
+      showToast("تم إلغاء درجة القرار وإعادة الدرجات الأصلية ✅");
+      return;
+    }
 
     const checkDist = computeDecisionDistribution(student);
     if (!checkDist.applied) {
@@ -2962,14 +2974,14 @@
       persistData();
       renderParentCard(studentId, false);
       renderStudentsList();
-      showToast("⚠️ التلميذ راسب ودرجة القرار لا تساعده للوصول إلى النجاح أو الإكمال، لذلك بقيت درجاته كما هي.", true);
+      showToast("⚠️ درجة القرار المدخلة غير كافية لرفع أي مادة إلى ٥٠ أو أن مواد الرسوب أكثر من مادتين.", true);
       return;
     }
 
     persistData();
     renderParentCard(studentId, false);
     renderStudentsList();
-    showToast(`✅ تم تفعيل درجة القرار (المجموع: ${toArabicDigits(student.decisionPoints)} درجات) وربطها ببطاقة التلميذ.`);
+    showToast(`✅ تم تطبيق درجة القرار (${toArabicDigits(student.decisionPoints)}) وتحديث النتيجة تلقائياً.`);
   }
 
   function resetDecisionPointsForStudent(studentId) {
@@ -3557,9 +3569,10 @@
     const activeDecisionPts = Number(student.decisionPoints || 0);
     const decisionControlHtml = (!isolatedMode && isUpper56) ? `
       <div class="subject-manage-bar no-print" style="background:#fef9e7; border-color:#f9e79f;">
-        <strong style="font-size:13px; color:#9a7d0a;">🏅 درجة القرار (الخامس والسادس):</strong>
-        <button type="button" class="btn btn-warning btn-sm" onclick="addDecisionPointsToStudent('${student.id}', 5)">
-          ➕ إضافة ٥ درجات قرار ${activeDecisionPts > 0 ? `(الحالي: ${toArabicDigits(activeDecisionPts)})` : ""}
+        <strong style="font-size:13px; color:#9a7d0a;">🏅 درجة القرار (أدخل أي رقم، مثل ٥ أو ١٠):</strong>
+        <input type="text" inputmode="decimal" id="customDecisionInput" class="decision-custom-input" value="${activeDecisionPts > 0 ? toArabicDigits(activeDecisionPts) : ""}" placeholder="مثال: ٥" oninput="enforceArabicGradeInput(this)" />
+        <button type="button" class="btn btn-warning btn-sm" onclick="applyCustomDecisionPointsToStudent('${student.id}')">
+          ✅ تطبيق درجة القرار
         </button>
         ${activeDecisionPts > 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="resetDecisionPointsForStudent('${student.id}')">✖ إلغاء القرار</button>` : ""}
       </div>
@@ -3600,14 +3613,12 @@
         <div class="table-wrap">${tableHtml}</div>
 
         <div class="sheet-footer-row">
+          <div class="right-advisor-sig">مرشد الصف: ${cls ? cls.advisor : "-"}</div>
           <div class="admin-note-box">
             <strong>ملاحظة الإدارة:</strong>
             <span>${appData.settings.adminNote || "—"}</span>
           </div>
-          <div class="left-signatures-pair">
-            <div>مرشد الصف: ${cls ? cls.advisor : "-"}</div>
-            <div>مدير المدرسة: ${appData.settings.principalName}</div>
-          </div>
+          <div class="left-principal-sig">مدير المدرسة: ${appData.settings.principalName}</div>
         </div>
 
         <div class="qr-box no-print">

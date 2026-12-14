@@ -197,12 +197,14 @@
       padding: 5px;
       text-align: center;
       font-weight: bold;
+      font-size: 15px;
     }
     .teacher-week-input {
       width: 64px;
       padding: 5px;
       text-align: center;
       font-weight: bold;
+      font-size: 15px;
       margin: auto;
     }
     .readonly-cell {
@@ -243,7 +245,7 @@
       vertical-align: middle;
     }
     .decision-new-num {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: bold;
       color: #1e8449;
       margin-bottom: 1px;
@@ -547,15 +549,15 @@
     <img id="headerLogo" src="" alt="شعار المدرسة" class="hidden" />
     <div>
       <h1 id="headerSchoolName">مدرسة الحدباء الابتدائية المختلطة</h1>
-      <p id="headerYear">العام الدراسي: 2026 - 2027</p>
+      <p id="headerYear">العام الدراسي: ٢٠٢٦ - ٢٠٢٧</p>
       <span id="cloudStatusBadge" class="cloud-pill">☁️ وضع محلي (أضف إعدادات Firebase للمزامنة السحابية)</span>
     </div>
   </div>
   <div class="nav-tabs" id="adminNav">
-    <button class="active" onclick="switchTab('settingsTab', this)">1. الإدارة والصفوف</button>
-    <button onclick="switchTab('staffTab', this)">2. كادر المدرسة</button>
-    <button onclick="switchTab('studentsTab', this)">3. التلاميذ والدرجات</button>
-    <button onclick="switchTab('parentTab', this)">4. معاينة بطاقة ولي الأمر</button>
+    <button class="active" onclick="switchTab('settingsTab', this)">١. الإدارة والصفوف</button>
+    <button onclick="switchTab('staffTab', this)">٢. كادر المدرسة</button>
+    <button onclick="switchTab('studentsTab', this)">٣. التلاميذ والدرجات</button>
+    <button onclick="switchTab('parentTab', this)">٤. معاينة بطاقة ولي الأمر</button>
     <button type="button" onclick="openAdminTeacherPreview()">👨‍🏫 واجهة المعلمين</button>
     <button class="logout-btn" onclick="logoutAdmin()">🔒 خروج</button>
   </div>
@@ -642,7 +644,7 @@
   <!-- المحتوى المحمي للإدارة -->
   <div id="protectedWorkspace" class="hidden">
 
-    <!-- التبويب 1: إعدادات الإدارة والصفوف والشعب والنسخ الاحتياطي -->
+    <!-- التبويب ١: إعدادات الإدارة والصفوف والشعب والنسخ الاحتياطي -->
     <div id="settingsTab">
       <div class="card">
         <h2>معلومات إدارة المدرسة</h2>
@@ -696,12 +698,12 @@
           <div>
             <label>المرحلة / الصف الأساسي</label>
             <select id="gradeLevelSelect">
-              <option value="1">الأول الابتدائي (درجة من 10)</option>
-              <option value="2">الثاني الابتدائي (درجة من 10)</option>
-              <option value="3">الثالث الابتدائي (درجة من 10)</option>
-              <option value="4">الرابع الابتدائي (درجة من 10)</option>
-              <option value="5">الخامس الابتدائي (درجة من 100 + سعي)</option>
-              <option value="6">السادس الابتدائي (درجة من 100 + سعي)</option>
+              <option value="1">الأول الابتدائي (درجة من ١٠)</option>
+              <option value="2">الثاني الابتدائي (درجة من ١٠)</option>
+              <option value="3">الثالث الابتدائي (درجة من ١٠)</option>
+              <option value="4">الرابع الابتدائي (درجة من ١٠)</option>
+              <option value="5">الخامس الابتدائي (درجة من ١٠٠ + سعي)</option>
+              <option value="6">السادس الابتدائي (درجة من ١٠٠ + سعي)</option>
             </select>
           </div>
           <div>
@@ -709,8 +711,10 @@
             <input type="text" id="classNameInput" placeholder="مثال: الأول أ" />
           </div>
           <div>
-            <label>اسم مرشد الصف</label>
-            <input type="text" id="advisorNameInput" placeholder="اسم المعلم مرشد الصف" />
+            <label>اسم مرشد الصف (من كادر المدرسة)</label>
+            <select id="advisorNameSelect">
+              <option value="">-- اختر مرشد الصف من الكادر --</option>
+            </select>
           </div>
         </div>
         <div class="actions-row">
@@ -748,7 +752,7 @@
       </div>
     </div>
 
-    <!-- التبويب 2: كادر المدرسة -->
+    <!-- التبويب ٢: كادر المدرسة -->
     <div id="staffTab" class="hidden">
       <div class="card no-print">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #eaf2f8; padding-bottom:8px; margin-bottom:14px;">
@@ -770,8 +774,8 @@
             <select id="staffPositionInput">
               <option value="">-- اختر المنصب --</option>
               <option value="مدير المدرسة">مدير المدرسة</option>
-              <option value="معاون 1">معاون 1</option>
-              <option value="معاون 2">معاون 2</option>
+              <option value="معاون 1">معاون ١</option>
+              <option value="معاون 2">معاون ٢</option>
               <option value="معلم">معلم</option>
               <option value="معلم جامعي">معلم جامعي</option>
             </select>
@@ -798,11 +802,11 @@
 
         <div class="grid" style="margin-top:12px;">
           <div>
-            <label>المواد التي يدرّسها المعلم (يمكن اختيار أكثر من مادة)</label>
+            <label>المواد التي يدرّسها المعلم (غير مطلوبة للمرشد التربوي)</label>
             <div class="multi-check-grid" id="staffSubjectsCheckboxes"></div>
           </div>
           <div>
-            <label>الصفوف والشعب التي يدرّسها (يمكن اختيار أكثر من صف)</label>
+            <label>الصفوف والشعب التي يدرّسها (غير مطلوبة للمرشد التربوي)</label>
             <div class="multi-check-grid" id="staffClassesCheckboxes"></div>
           </div>
         </div>
@@ -862,7 +866,7 @@
             </div>
             <div>
               <label>عدد الأبناء</label>
-              <input type="number" min="0" id="tf_childrenCount" placeholder="0" />
+              <input type="text" inputmode="numeric" id="tf_childrenCount" placeholder="٠" oninput="enforceArabicInput(this)" />
             </div>
             <div>
               <label>رقم البطاقة الوطنية</label>
@@ -874,7 +878,7 @@
             </div>
             <div>
               <label>سنة التخرج</label>
-              <input type="text" id="tf_gradYear" placeholder="مثال: 2016 - 2017" />
+              <input type="text" id="tf_gradYear" placeholder="مثال: ٢٠١٦ - ٢٠١٧" />
             </div>
             <div>
               <label>التحصيل الدراسي</label>
@@ -919,8 +923,8 @@
               <select id="tf_position">
                 <option value="">-- اختر المنصب --</option>
                 <option value="مدير المدرسة">مدير المدرسة</option>
-                <option value="معاون 1">معاون 1</option>
-                <option value="معاون 2">معاون 2</option>
+                <option value="معاون 1">معاون ١</option>
+                <option value="معاون 2">معاون ٢</option>
                 <option value="معلم">معلم</option>
                 <option value="معلم جامعي">معلم جامعي</option>
               </select>
@@ -1010,7 +1014,7 @@
       </div>
     </div>
 
-    <!-- التبويب 3: إدارة التلاميذ ورصد الدرجات -->
+    <!-- التبويب ٣: إدارة التلاميذ ورصد الدرجات -->
     <div id="studentsTab" class="hidden">
       <div class="card">
         <h2 id="studentFormTitle">إضافة تلميذ جديد</h2>
@@ -1077,7 +1081,7 @@
           <button class="btn btn-outline btn-sm" onclick="closeGradeEditor()">✖ إغلاق المحرر</button>
         </div>
         <p style="font-size:13px; color:var(--muted); margin:6px 0 12px;">
-          تتحدث درجات معدل الفصل 1 و2 والسعي السنوي والنتيجة النهائية تلقائياً بمجرد إدخال الدرجات وحفظها.
+          تتحدث درجات معدل الفصل ١ و٢ والسعي السنوي والنتيجة النهائية تلقائياً بالأرقام العربية بمجرد إدخال الدرجات وحفظها.
         </p>
         <div class="table-wrap" id="gradeEditorTableWrap"></div>
         <div class="actions-row">
@@ -1087,7 +1091,7 @@
       </div>
     </div>
 
-    <!-- التبويب 4: بطاقة نتيجة التلميذ (بوابة ولي الأمر) -->
+    <!-- التبويب ٤: بطاقة نتيجة التلميذ (بوابة ولي الأمر) -->
     <div id="parentTab" class="hidden">
       <div class="card no-print" id="parentSelectorBox">
         <h2>اختر تلميذاً لمعاينة بطاقته أو مشاركة رابطه</h2>
@@ -1122,10 +1126,54 @@
   };
   const CLOUD_DB_PATH = "alhadbaa_school_results_v2_data";
 
-  const CURRENT_APP_VERSION = "v1.3";
+  const CURRENT_APP_VERSION = "v1.4";
   const LINK_VERSION_DB_PATH = "alhadbaa_school_active_version";
 
   const INITIAL_PAGE_TITLE = document.title;
+
+  const ARABIC_INDIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+  function toArabicDigits(val) {
+    if (val === "" || val === null || val === undefined) return "";
+    return String(val).replace(/[0-9]/g, d => ARABIC_INDIC_DIGITS[Number(d)]);
+  }
+
+  function toWesternDigits(val) {
+    if (val === "" || val === null || val === undefined) return "";
+    return String(val)
+      .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/٫/g, ".");
+  }
+
+  function parseFlexibleNumber(val) {
+    if (val === "" || val === null || val === undefined) return NaN;
+    const western = toWesternDigits(val).trim();
+    if (!western) return NaN;
+    return parseFloat(western);
+  }
+
+  function enforceArabicGradeInput(inputEl) {
+    if (!inputEl) return;
+    let cleaned = toWesternDigits(inputEl.value).replace(/[^0-9.]/g, "");
+    const parts = cleaned.split(".");
+    if (parts.length > 2) {
+      cleaned = parts[0] + "." + parts.slice(1).join("");
+    }
+    inputEl.value = toArabicDigits(cleaned);
+  }
+
+  function enforceArabicInput(inputEl) {
+    if (!inputEl) return;
+    const cleaned = toWesternDigits(inputEl.value).replace(/[^0-9]/g, "");
+    inputEl.value = toArabicDigits(cleaned);
+  }
+
+  function formatPositionLabelArabic(pos) {
+    if (pos === "معاون 1") return "معاون ١";
+    if (pos === "معاون 2") return "معاون ٢";
+    return pos || "";
+  }
 
   const ACADEMIC_YEARS_LIST = [];
   for (let y = 2026; y <= 2049; y++) {
@@ -1192,11 +1240,11 @@
       authPin: "123456"
     },
     classes: [
-      { id: "CLS-1A", grade: 1, name: "الأول أ", advisor: "مرشد الصف الأول" },
-      { id: "CLS-2A", grade: 2, name: "الثاني أ", advisor: "مرشد الصف الثاني" },
-      { id: "CLS-4A", grade: 4, name: "الرابع أ", advisor: "مرشد الصف الرابع" },
-      { id: "CLS-5A", grade: 5, name: "الخامس أ", advisor: "مرشد الصف الخامس" },
-      { id: "CLS-6A", grade: 6, name: "السادس أ", advisor: "مرشد الصف السادس" }
+      { id: "CLS-1A", grade: 1, name: "الأول أ", advisor: "أ. أحمد كريم" },
+      { id: "CLS-2A", grade: 2, name: "الثاني أ", advisor: "أ. سارة علي" },
+      { id: "CLS-4A", grade: 4, name: "الرابع أ", advisor: "غير محدد" },
+      { id: "CLS-5A", grade: 5, name: "الخامس أ", advisor: "غير محدد" },
+      { id: "CLS-6A", grade: 6, name: "السادس أ", advisor: "غير محدد" }
     ],
     staff: [
       {
@@ -1265,7 +1313,8 @@
   }
 
   function normalizeLocalZeroSeven(rawPhone) {
-    let digits = (rawPhone || "").replace(/[^0-9]/g, "");
+    const westernPhone = toWesternDigits(rawPhone || "");
+    let digits = westernPhone.replace(/[^0-9]/g, "");
     if (!digits) return "";
     if (digits.startsWith("009647")) return "0" + digits.slice(5);
     if (digits.startsWith("9647")) return "0" + digits.slice(3);
@@ -1283,6 +1332,8 @@
   function normalizeStaffPositionValue(rawPos) {
     const val = (rawPos || "").trim();
     if (!val || val === "معلم / معلم جامعي") return "معلم";
+    if (val === "معاون ١") return "معاون 1";
+    if (val === "معاون ٢") return "معاون 2";
     return val;
   }
 
@@ -1581,9 +1632,9 @@
 
   function validatePrimaryMaxTenAlert(grade, rawValue, inputEl = null) {
     if (rawValue === "" || rawValue === null || rawValue === undefined) return;
-    const num = parseFloat(rawValue);
+    const num = parseFlexibleNumber(rawValue);
     if (!isNaN(num) && grade <= 4 && num > 10) {
-      showToast(`⚠️ تنبيه: في الصفوف الأولية (الأول - الرابع) يجب ألا تتجاوز الدرجة 10 (القيمة المدخلة: ${num})!`, true);
+      showToast(`⚠️ تنبيه: في الصفوف الأولية (الأول - الرابع) يجب ألا تتجاوز الدرجة ١٠ (القيمة المدخلة: ${toArabicDigits(num)})!`, true);
       if (inputEl) {
         inputEl.style.borderColor = "#c0392b";
         inputEl.style.backgroundColor = "#fadbd8";
@@ -1642,12 +1693,16 @@
   }
 
   function loginTeacherByPin() {
-    const enteredPin = (document.getElementById("teacherLoginPinInput").value || "").trim();
-    if (!enteredPin) {
+    const rawPin = (document.getElementById("teacherLoginPinInput").value || "").trim();
+    const enteredPinWestern = toWesternDigits(rawPin);
+    if (!rawPin) {
       alert("يرجى إدخال الرمز السري الخاص بك.");
       return;
     }
-    const staffMember = (appData.staff || []).find(m => (m.pin || "").trim() === enteredPin);
+    const staffMember = (appData.staff || []).find(m => {
+      const storedPin = (m.pin || "").trim();
+      return storedPin === rawPin || toWesternDigits(storedPin) === enteredPinWestern;
+    });
     if (!staffMember) {
       alert("الرمز السري غير مطابق لأي معلم مسجل في كادر المدرسة.");
       return;
@@ -1748,7 +1803,7 @@
         return;
       }
       const specLabel = staffMember.specialty ? ` — الاختصاص: ${staffMember.specialty}` : "";
-      const posLabel = staffMember.position ? ` (${staffMember.position})` : "";
+      const posLabel = staffMember.position ? ` (${formatPositionLabelArabic(staffMember.position)})` : "";
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("protectedWorkspace").classList.add("hidden");
       document.getElementById("adminNav").classList.add("hidden");
@@ -1814,7 +1869,7 @@
       clsContainer.innerHTML += `
         <label class="multi-check-item">
           <input type="checkbox" name="staffClsChk" value="${cls.id}" ${checked} />
-          <span>${cls.name} (الصف ${cls.grade})</span>
+          <span>${cls.name} (الصف ${toArabicDigits(cls.grade)})</span>
         </label>
       `;
     });
@@ -1832,8 +1887,13 @@
       alert("يرجى إدخال اسم المعلم والرمز السري الخاص به.");
       return;
     }
-    const isAdminRoleWithoutTeaching = position === "مدير المدرسة" || position === "معاون 1" || position === "معاون 2";
-    if (!isAdminRoleWithoutTeaching && (subjects.length === 0 || classIds.length === 0)) {
+    const isExemptFromSubjectsAndClasses =
+      position === "مدير المدرسة" ||
+      position === "معاون 1" ||
+      position === "معاون 2" ||
+      specialty === "المرشد التربوي";
+
+    if (!isExemptFromSubjectsAndClasses && (subjects.length === 0 || classIds.length === 0)) {
       alert("يرجى اختيار مادة واحدة على الأقل وصف واحد على الأقل للمعلم.");
       return;
     }
@@ -1870,13 +1930,15 @@
         classIds,
         infoForm: { fullName: name, position, specialty }
       });
-      showToast("تمت إضافة المعلم إلى كادر المدرسة ✅");
+      showToast("تمت إضافة عضو الكادر بنجاح ✅");
     }
 
     persistData();
     resetStaffForm();
     renderStaffTable();
     populateTeacherInfoSelect();
+    populateAdvisorSelectOptions();
+    renderClassesTable();
   }
 
   function editStaffMember(staffId) {
@@ -1913,6 +1975,8 @@
     persistData();
     renderStaffTable();
     populateTeacherInfoSelect();
+    populateAdvisorSelectOptions();
+    renderClassesTable();
     showToast("تم حذف المعلم من الكادر ✅");
   }
 
@@ -1924,7 +1988,7 @@
     sortedStaff.forEach(member => {
       const posVal = member.position || (member.infoForm && member.infoForm.position) || "";
       const specVal = member.specialty || (member.infoForm && member.infoForm.specialty) || "";
-      const posHtml = posVal ? `<span class="position-tag">${posVal}</span>` : `<span style="color:#64748b;">—</span>`;
+      const posHtml = posVal ? `<span class="position-tag">${formatPositionLabelArabic(posVal)}</span>` : `<span style="color:#64748b;">—</span>`;
       const specHtml = specVal ? `<span class="specialty-tag">${specVal}</span>` : `<span style="color:#64748b;">—</span>`;
       const subsHtml = (member.subjects || []).map(s => `<span class="pill-tag">${s}</span>`).join(" ");
       const clsHtml = (member.classIds || []).map(cid => {
@@ -1937,7 +2001,7 @@
         <td><strong>${member.name}</strong></td>
         <td>${posHtml}</td>
         <td>${specHtml}</td>
-        <td><code>${member.pin}</code></td>
+        <td><code>${toArabicDigits(member.pin)}</code></td>
         <td>${subsHtml || "-"}</td>
         <td>${clsHtml || "-"}</td>
         <td>
@@ -2014,14 +2078,14 @@
     document.getElementById("tf_birthDate").value = info.birthDate || "";
     document.getElementById("tf_motherName").value = info.motherName || "";
     document.getElementById("tf_wifeName").value = info.wifeName || "";
-    document.getElementById("tf_childrenCount").value = info.childrenCount ?? "";
-    document.getElementById("tf_nationalId").value = info.nationalId || "";
-    document.getElementById("tf_rationCard").value = info.rationCard || "";
-    document.getElementById("tf_gradYear").value = info.gradYear || "";
+    document.getElementById("tf_childrenCount").value = info.childrenCount !== undefined && info.childrenCount !== "" ? toArabicDigits(info.childrenCount) : "";
+    document.getElementById("tf_nationalId").value = info.nationalId ? toArabicDigits(info.nationalId) : "";
+    document.getElementById("tf_rationCard").value = info.rationCard ? toArabicDigits(info.rationCard) : "";
+    document.getElementById("tf_gradYear").value = info.gradYear ? toArabicDigits(info.gradYear) : "";
     document.getElementById("tf_education").value = info.education || "";
     document.getElementById("tf_specialty").value = info.specialty || (member ? member.specialty : "") || "";
     document.getElementById("tf_jobTitle").value = info.jobTitle || "";
-    document.getElementById("tf_jobNumber").value = info.jobNumber || "";
+    document.getElementById("tf_jobNumber").value = info.jobNumber ? toArabicDigits(info.jobNumber) : "";
     document.getElementById("tf_employmentType").value = info.employmentType || "";
     document.getElementById("tf_position").value = info.position || (member ? member.position : "") || "";
     document.getElementById("tf_positionDate").value = info.positionDate || "";
@@ -2033,8 +2097,8 @@
     document.getElementById("tf_residence").value = info.residence || "";
     document.getElementById("tf_address").value = info.address || "";
     document.getElementById("tf_neighborhood").value = info.neighborhood || "";
-    document.getElementById("tf_alley").value = info.alley || "";
-    document.getElementById("tf_mahalla").value = info.mahalla || "";
+    document.getElementById("tf_alley").value = info.alley ? toArabicDigits(info.alley) : "";
+    document.getElementById("tf_mahalla").value = info.mahalla ? toArabicDigits(info.mahalla) : "";
 
     tempTeacherDocs = Array.isArray(info.documents) ? JSON.parse(JSON.stringify(info.documents)) : [];
     renderTeacherAttachedDocs();
@@ -2095,7 +2159,7 @@
       birthDate: document.getElementById("tf_birthDate").value,
       motherName: document.getElementById("tf_motherName").value.trim(),
       wifeName: document.getElementById("tf_wifeName").value.trim(),
-      childrenCount: document.getElementById("tf_childrenCount").value,
+      childrenCount: toWesternDigits(document.getElementById("tf_childrenCount").value.trim()),
       nationalId: document.getElementById("tf_nationalId").value.trim(),
       rationCard: document.getElementById("tf_rationCard").value.trim(),
       gradYear: document.getElementById("tf_gradYear").value.trim(),
@@ -2144,9 +2208,9 @@
       return;
     }
     appData.classes.forEach(cls => {
-      clsSel.innerHTML += `<option value="${cls.id}">${cls.name} (الصف ${cls.grade})</option>`;
+      clsSel.innerHTML += `<option value="${cls.id}">${cls.name} (الصف ${toArabicDigits(cls.grade)})</option>`;
     });
-    document.getElementById("teacherScopeNotice").textContent = "وضع المعاينة والرصد الإداري: يمكنك استعراض وإدخال درجات جميع الصفوف والمواد.";
+    document.getElementById("teacherScopeNotice").textContent = "وضع المعاينة والرصد الإداري: يمكنك استعراض وإدخال درجات جميع الصفوف والمواد بالأرقام العربية.";
     populateTeacherSubjectsForCurrentStaff();
   }
 
@@ -2163,13 +2227,13 @@
     }
 
     allowedClasses.forEach(cls => {
-      clsSel.innerHTML += `<option value="${cls.id}">${cls.name} (الصف ${cls.grade})</option>`;
+      clsSel.innerHTML += `<option value="${cls.id}">${cls.name} (الصف ${toArabicDigits(cls.grade)})</option>`;
     });
 
     const allowedSubsText = (staffMember.subjects || []).join("، ");
     const specText = staffMember.specialty ? ` | الاختصاص: ${staffMember.specialty}` : "";
-    const posText = staffMember.position ? ` | المنصب: ${staffMember.position}` : "";
-    document.getElementById("teacherScopeNotice").textContent = `المواد المسندة لك: (${allowedSubsText})${specText}${posText} — تظهر لك صفوفك وموادك الخاصة فقط.`;
+    const posText = staffMember.position ? ` | المنصب: ${formatPositionLabelArabic(staffMember.position)}` : "";
+    document.getElementById("teacherScopeNotice").textContent = `المواد المسندة لك: (${allowedSubsText})${specText}${posText} — إدخال الدرجات بالأرقام العربية (١، ٢، ٣...).`;
     populateTeacherSubjectsForCurrentStaff();
   }
 
@@ -2242,11 +2306,11 @@
   }
 
   function computeTeacherMonthRow(rec) {
-    const w1 = parseFloat(rec.w1);
-    const w2 = parseFloat(rec.w2);
-    const w3 = parseFloat(rec.w3);
-    const w4 = parseFloat(rec.w4);
-    const exam = parseFloat(rec.exam);
+    const w1 = parseFlexibleNumber(rec.w1);
+    const w2 = parseFlexibleNumber(rec.w2);
+    const w3 = parseFlexibleNumber(rec.w3);
+    const w4 = parseFlexibleNumber(rec.w4);
+    const exam = parseFlexibleNumber(rec.exam);
 
     const hasAnyWeek = ![w1, w2, w3, w4].every(v => isNaN(v));
     const weeksSum = hasAnyWeek
@@ -2264,24 +2328,26 @@
 
   function getUpperGradeColorClass(val) {
     if (val === "" || val === "-" || val === null || val === undefined) return "";
-    const num = parseFloat(val);
+    const num = parseFlexibleNumber(val);
     if (isNaN(num)) return "";
     return num <= 49 ? "grade-dark-red" : "grade-normal-black";
   }
 
-  function updateTeacherRowCalculation(rowEl, studentId, subject, monthKey) {
+  function updateTeacherRowCalculation(rowEl, studentId, subject, monthKey, changedInputEl = null) {
+    if (changedInputEl) enforceArabicGradeInput(changedInputEl);
     const rec = getTeacherMonthRecord(studentId, subject, monthKey);
     rowEl.querySelectorAll("input[data-tfield]").forEach(inp => {
       const f = inp.dataset.tfield;
-      rec[f] = inp.value === "" ? "" : Number(inp.value);
+      const numVal = parseFlexibleNumber(inp.value);
+      rec[f] = isNaN(numVal) ? "" : numVal;
     });
     const calc = computeTeacherMonthRow(rec);
     const sumCell = rowEl.querySelector('[data-tcalc="weeksSum"]');
     const finalCell = rowEl.querySelector('[data-tcalc="monthFinal"]');
 
-    if (sumCell) sumCell.textContent = calc.weeksSum !== "" ? calc.weeksSum : "-";
+    if (sumCell) sumCell.textContent = calc.weeksSum !== "" ? toArabicDigits(calc.weeksSum) : "-";
     if (finalCell) {
-      finalCell.textContent = calc.monthFinal !== "" ? calc.monthFinal : "-";
+      finalCell.textContent = calc.monthFinal !== "" ? toArabicDigits(calc.monthFinal) : "-";
       finalCell.classList.remove("grade-dark-red", "grade-normal-black");
       const colorCls = getUpperGradeColorClass(calc.monthFinal);
       if (colorCls) finalCell.classList.add(colorCls);
@@ -2316,7 +2382,7 @@
     const isLower = cls.grade <= 4;
     if (isLower) {
       monthBar.classList.add("hidden");
-      titleEl.textContent = `سجل درجات الصفوف الأولية — ${cls.name} — المادة: ${subject} (الدرجة من 10)`;
+      titleEl.textContent = `سجل درجات الصفوف الأولية — ${cls.name} — المادة: ${subject} (الدرجة من ١٠)`;
 
       let html = `
         <table>
@@ -2342,13 +2408,13 @@
         const s = st.scores[subject];
         html += `
           <tr data-student-id="${st.id}">
-            <td>${idx + 1}</td>
+            <td>${toArabicDigits(idx + 1)}</td>
             <td><strong>${st.name}</strong></td>
-            <td><input type="number" min="0" max="10" class="teacher-week-input" data-lmonth="oct" value="${s.oct ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
-            <td><input type="number" min="0" max="10" class="teacher-week-input" data-lmonth="nov" value="${s.nov ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
-            <td><input type="number" min="0" max="10" class="teacher-week-input" data-lmonth="dec" value="${s.dec ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
-            <td><input type="number" min="0" max="10" class="teacher-week-input" data-lmonth="mar" value="${s.mar ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
-            <td><input type="number" min="0" max="10" class="teacher-week-input" data-lmonth="apr" value="${s.apr ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-lmonth="oct" value="${toArabicDigits(s.oct ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-lmonth="nov" value="${toArabicDigits(s.nov ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-lmonth="dec" value="${toArabicDigits(s.dec ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-lmonth="mar" value="${toArabicDigits(s.mar ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-lmonth="apr" value="${toArabicDigits(s.apr ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>
           </tr>
         `;
       });
@@ -2386,15 +2452,15 @@
 
         html += `
           <tr data-student-id="${st.id}">
-            <td>${idx + 1}</td>
+            <td>${toArabicDigits(idx + 1)}</td>
             <td><strong>${st.name}</strong></td>
-            <td><input type="number" min="0" max="100" class="teacher-week-input" data-tfield="w1" value="${rec.w1 ?? ""}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}')" /></td>
-            <td><input type="number" min="0" max="100" class="teacher-week-input" data-tfield="w2" value="${rec.w2 ?? ""}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}')" /></td>
-            <td><input type="number" min="0" max="100" class="teacher-week-input" data-tfield="w3" value="${rec.w3 ?? ""}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}')" /></td>
-            <td><input type="number" min="0" max="100" class="teacher-week-input" data-tfield="w4" value="${rec.w4 ?? ""}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}')" /></td>
-            <td class="readonly-cell" data-tcalc="weeksSum">${calc.weeksSum !== "" ? calc.weeksSum : "-"}</td>
-            <td><input type="number" min="0" max="100" class="teacher-week-input" data-tfield="exam" value="${rec.exam ?? ""}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}')" /></td>
-            <td class="readonly-cell ${finalColorCls}" data-tcalc="monthFinal">${calc.monthFinal !== "" ? calc.monthFinal : "-"}</td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-tfield="w1" value="${toArabicDigits(rec.w1 ?? "")}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}', this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-tfield="w2" value="${toArabicDigits(rec.w2 ?? "")}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}', this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-tfield="w3" value="${toArabicDigits(rec.w3 ?? "")}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}', this)" /></td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-tfield="w4" value="${toArabicDigits(rec.w4 ?? "")}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}', this)" /></td>
+            <td class="readonly-cell" data-tcalc="weeksSum">${calc.weeksSum !== "" ? toArabicDigits(calc.weeksSum) : "-"}</td>
+            <td><input type="text" inputmode="decimal" class="teacher-week-input" data-tfield="exam" value="${toArabicDigits(rec.exam ?? "")}" oninput="updateTeacherRowCalculation(this.closest('tr'), '${st.id}', '${escapedSub}', '${currentTeacherMonth}', this)" /></td>
+            <td class="readonly-cell ${finalColorCls}" data-tcalc="monthFinal">${calc.monthFinal !== "" ? toArabicDigits(calc.monthFinal) : "-"}</td>
           </tr>
         `;
       });
@@ -2423,7 +2489,8 @@
         }
         row.querySelectorAll("input[data-lmonth]").forEach(inp => {
           const m = inp.dataset.lmonth;
-          const val = inp.value === "" ? "" : Number(inp.value);
+          const numVal = parseFlexibleNumber(inp.value);
+          const val = isNaN(numVal) ? "" : numVal;
           if (val !== "" && val > 10) hasOverTen = true;
           student.scores[subject][m] = val;
         });
@@ -2431,7 +2498,7 @@
       persistData();
       renderTeacherGradeView();
       if (hasOverTen) {
-        showToast("⚠️ تنبيه: تم إدخال درجة أكبر من 10 في الصفوف الأولية!", true);
+        showToast("⚠️ تنبيه: تم إدخال درجة أكبر من ١٠ في الصفوف الأولية!", true);
       } else {
         showToast(`تم حفظ درجات (${subject}) للصف (${cls.name}) وترحيلها تلقائياً ✅`);
       }
@@ -2444,7 +2511,8 @@
         const rec = getTeacherMonthRecord(stId, subject, currentTeacherMonth);
         row.querySelectorAll("input[data-tfield]").forEach(inp => {
           const f = inp.dataset.tfield;
-          rec[f] = inp.value === "" ? "" : Number(inp.value);
+          const numVal = parseFlexibleNumber(inp.value);
+          rec[f] = isNaN(numVal) ? "" : numVal;
         });
 
         const calc = computeTeacherMonthRow(rec);
@@ -2480,6 +2548,7 @@
     } else if (tabId === "staffTab") {
       renderStaffManagementUI();
     } else if (tabId === "settingsTab") {
+      populateAdvisorSelectOptions();
       renderClassesTable();
       updateAuthHints();
     }
@@ -2490,11 +2559,11 @@
     if (!sel) return;
     sel.innerHTML = "";
     ACADEMIC_YEARS_LIST.forEach(yr => {
-      sel.innerHTML += `<option value="${yr}">${yr}</option>`;
+      sel.innerHTML += `<option value="${yr}">${toArabicDigits(yr)}</option>`;
     });
     const activeYr = appData.settings.academicYear || "2026 - 2027";
     if (!ACADEMIC_YEARS_LIST.includes(activeYr)) {
-      sel.innerHTML = `<option value="${activeYr}">${activeYr}</option>` + sel.innerHTML;
+      sel.innerHTML = `<option value="${activeYr}">${toArabicDigits(activeYr)}</option>` + sel.innerHTML;
     }
     sel.value = activeYr;
   }
@@ -2545,7 +2614,7 @@
     renderStudentsList();
     renderStaffManagementUI();
     if (currentEditingStudentId) closeGradeEditor();
-    showToast(`تم الانتقال إلى العام الدراسي ${selectedYear} (جميع المحتويات محفوظة باستثناء الدرجات) ✅`);
+    showToast(`تم الانتقال إلى العام الدراسي ${toArabicDigits(selectedYear)} (جميع المحتويات محفوظة باستثناء الدرجات) ✅`);
   }
 
   function renderSettingsUI() {
@@ -2554,7 +2623,7 @@
     document.getElementById("principalNameInput").value = appData.settings.principalName || "";
     document.getElementById("adminNoteInput").value = appData.settings.adminNote || "";
     document.getElementById("headerSchoolName").textContent = appData.settings.schoolName || "اسم المدرسة";
-    document.getElementById("headerYear").textContent = "العام الدراسي: " + (appData.settings.academicYear || "");
+    document.getElementById("headerYear").textContent = "العام الدراسي: " + toArabicDigits(appData.settings.academicYear || "");
 
     const logoImg = document.getElementById("headerLogo");
     if (appData.settings.logo) {
@@ -2564,6 +2633,7 @@
       logoImg.classList.add("hidden");
     }
     updateAuthHints();
+    populateAdvisorSelectOptions();
     renderClassesTable();
   }
 
@@ -2589,10 +2659,31 @@
     showToast("تم حفظ معلومات الإدارة بنجاح ✅");
   }
 
+  function getSortedStaffNamesList() {
+    return [...(appData.staff || [])]
+      .sort((a, b) => compareArabicNames(a.name, b.name))
+      .map(m => (m.name || "").trim())
+      .filter(Boolean);
+  }
+
+  function populateAdvisorSelectOptions() {
+    const sel = document.getElementById("advisorNameSelect");
+    if (!sel) return;
+    const prev = sel.value;
+    const staffNames = getSortedStaffNamesList();
+    sel.innerHTML = `<option value="">-- اختر مرشد الصف من الكادر --</option>`;
+    staffNames.forEach(name => {
+      sel.innerHTML += `<option value="${name}">${name}</option>`;
+    });
+    if (prev && staffNames.includes(prev)) {
+      sel.value = prev;
+    }
+  }
+
   function addClassSection() {
     const grade = parseInt(document.getElementById("gradeLevelSelect").value, 10);
     const name = document.getElementById("classNameInput").value.trim();
-    const advisor = document.getElementById("advisorNameInput").value.trim();
+    const advisor = document.getElementById("advisorNameSelect").value.trim();
     if (!name) {
       alert("يرجى كتابة اسم الصف والشعبة (مثل: الأول أ).");
       return;
@@ -2601,7 +2692,7 @@
     appData.classes.push({ id, grade, name, advisor: advisor || "غير محدد" });
     persistData();
     document.getElementById("classNameInput").value = "";
-    document.getElementById("advisorNameInput").value = "";
+    document.getElementById("advisorNameSelect").value = "";
     renderClassesTable();
     populateClassSelects();
     showToast("تمت إضافة الصف والشعبة بنجاح ✅");
@@ -2609,16 +2700,31 @@
 
   function renderClassesTable() {
     const tbody = document.getElementById("classesTableBody");
+    if (!tbody) return;
     tbody.innerHTML = "";
+    const staffNames = getSortedStaffNamesList();
+
     appData.classes.forEach(cls => {
       const isPrimaryLower = cls.grade <= 4;
+      const currentAdv = (cls.advisor || "").trim();
+      let optionsHtml = `<option value="غير محدد"${!currentAdv || currentAdv === "غير محدد" ? " selected" : ""}>-- اختر من الكادر --</option>`;
+      if (currentAdv && currentAdv !== "غير محدد" && !staffNames.includes(currentAdv)) {
+        optionsHtml += `<option value="${currentAdv}" selected>${currentAdv}</option>`;
+      }
+      staffNames.forEach(stName => {
+        const selectedAttr = currentAdv === stName ? " selected" : "";
+        optionsHtml += `<option value="${stName}"${selectedAttr}>${stName}</option>`;
+      });
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><strong>${cls.name}</strong></td>
-        <td>الصف ${cls.grade} الابتدائي</td>
-        <td>${isPrimaryLower ? "من 10 (النجاح من 5)" : "من 100 (النجاح من 50 + سعي)"}</td>
+        <td>الصف ${toArabicDigits(cls.grade)} الابتدائي</td>
+        <td>${isPrimaryLower ? "من ١٠ (النجاح من ٥)" : "من ١٠٠ (النجاح من ٥٠ + سعي)"}</td>
         <td>
-          <input type="text" value="${cls.advisor}" onchange="updateAdvisor('${cls.id}', this.value)" style="max-width:180px; text-align:center;" />
+          <select onchange="updateAdvisor('${cls.id}', this.value)" style="max-width:210px; margin:auto;">
+            ${optionsHtml}
+          </select>
         </td>
         <td>
           <button class="btn btn-danger btn-sm" onclick="deleteClass('${cls.id}')">حذف</button>
@@ -2631,7 +2737,7 @@
   function updateAdvisor(classId, newAdvisor) {
     const cls = appData.classes.find(c => c.id === classId);
     if (cls) {
-      cls.advisor = newAdvisor.trim();
+      cls.advisor = newAdvisor.trim() || "غير محدد";
       persistData();
       showToast("تم تحديث اسم مرشد الصف ✅");
     }
@@ -2749,14 +2855,14 @@
   }
 
   function calculateUpperSubject(s) {
-    const oct = parseFloat(s.oct);
-    const nov = parseFloat(s.nov);
-    const dec = parseFloat(s.dec);
-    const mid = parseFloat(s.mid);
-    const mar = parseFloat(s.mar);
-    const apr = parseFloat(s.apr);
-    const fin = parseFloat(s.final);
-    const sec = parseFloat(s.second);
+    const oct = parseFlexibleNumber(s.oct);
+    const nov = parseFlexibleNumber(s.nov);
+    const dec = parseFlexibleNumber(s.dec);
+    const mid = parseFlexibleNumber(s.mid);
+    const mar = parseFlexibleNumber(s.mar);
+    const apr = parseFlexibleNumber(s.apr);
+    const fin = parseFlexibleNumber(s.final);
+    const sec = parseFlexibleNumber(s.second);
 
     const hasTerm1 = !isNaN(oct) && !isNaN(nov) && !isNaN(dec);
     const term1Avg = hasTerm1 ? Math.round((oct + nov + dec) / 3) : "";
@@ -2863,7 +2969,7 @@
     persistData();
     renderParentCard(studentId, false);
     renderStudentsList();
-    showToast(`✅ تم تفعيل درجة القرار (المجموع: ${student.decisionPoints} درجات) وربطها ببطاقة التلميذ.`);
+    showToast(`✅ تم تفعيل درجة القرار (المجموع: ${toArabicDigits(student.decisionPoints)} درجات) وربطها ببطاقة التلميذ.`);
   }
 
   function resetDecisionPointsForStudent(studentId) {
@@ -2878,7 +2984,7 @@
 
   function getGradeColorClass(val, isLower) {
     if (val === "" || val === "-" || val === null || val === undefined) return "";
-    const num = parseFloat(val);
+    const num = parseFlexibleNumber(val);
     if (isNaN(num)) return "";
     const failThreshold = isLower ? 4 : 49;
     return num <= failThreshold ? "grade-dark-red" : "grade-normal-black";
@@ -2897,23 +3003,23 @@
     subjects.forEach(sub => {
       const s = student.scores[sub];
       if (isLower) {
-        const hasRound2 = !isNaN(parseFloat(s.second));
-        const val = hasRound2 ? parseFloat(s.second) : parseFloat(s.final);
+        const hasRound2 = !isNaN(parseFlexibleNumber(s.second));
+        const val = hasRound2 ? parseFlexibleNumber(s.second) : parseFlexibleNumber(s.final);
         if (!isNaN(val)) {
           evaluatedCount++;
           if (val < passMark) failCount++;
-          else if (hasRound2 && parseFloat(s.final) < passMark) passedViaRound2 = true;
+          else if (hasRound2 && parseFlexibleNumber(s.final) < passMark) passedViaRound2 = true;
         }
       } else {
         const calc = calculateUpperSubject(s);
         let eff = calc.effectiveFinal;
-        if (decisionInfo.applied && decisionInfo.perSubject[sub] && isNaN(parseFloat(s.second))) {
+        if (decisionInfo.applied && decisionInfo.perSubject[sub] && isNaN(parseFlexibleNumber(s.second))) {
           eff = decisionInfo.perSubject[sub].updated;
         }
         if (eff !== "") {
           evaluatedCount++;
           if (eff < passMark) failCount++;
-          else if (!isNaN(parseFloat(s.second)) && calc.finalTotal !== "" && calc.finalTotal < passMark) {
+          else if (!isNaN(parseFlexibleNumber(s.second)) && calc.finalTotal !== "" && calc.finalTotal < passMark) {
             passedViaRound2 = true;
           }
         }
@@ -2956,8 +3062,8 @@
         targetCls = {
           id: newClsId,
           grade: nextGrade,
-          name: gradeNames[nextGrade] || `الصف ${nextGrade} أ`,
-          advisor: `مرشد الصف ${nextGrade}`
+          name: gradeNames[nextGrade] || `الصف ${toArabicDigits(nextGrade)} أ`,
+          advisor: "غير محدد"
         };
         appData.classes.push(targetCls);
       }
@@ -2979,7 +3085,7 @@
     populateClassSelects();
     renderClassesTable();
     renderStudentsList();
-    showToast(`🎓 تم ترحيل (${promotedCount}) تلميذ ناجح إلى الصف التالي${graduatedCount ? ` (وتخريج ${graduatedCount} من السادس)` : ""} ✅`);
+    showToast(`🎓 تم ترحيل (${toArabicDigits(promotedCount)}) تلميذ ناجح إلى الصف التالي${graduatedCount ? ` (وتخريج ${toArabicDigits(graduatedCount)} من السادس)` : ""} ✅`);
   }
 
   function getStudentShareUrl(studentId) {
@@ -3017,7 +3123,7 @@
         const round2Tag = outcome.passedViaRound2 ? ` <small style="color:#1e8449;">(دور ثانٍ)</small>` : "";
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><code>${st.id}</code></td>
+          <td><code>${toArabicDigits(st.id)}</code></td>
           <td><strong>${st.name}</strong><br><small style="color:#666;">${localPhone || "بدون رقم"}</small></td>
           <td>${cls ? cls.name : "-"}</td>
           <td><span class="badge ${outcome.badge}">${outcome.label}</span>${round2Tag}</td>
@@ -3049,11 +3155,13 @@
   }
 
   function handleLiveScoreInput(inputEl) {
+    enforceArabicGradeInput(inputEl);
     const student = appData.students.find(s => s.id === currentEditingStudentId);
     if (!student) return;
     const sub = inputEl.dataset.sub;
     const field = inputEl.dataset.field;
-    student.scores[sub][field] = inputEl.value === "" ? "" : Number(inputEl.value);
+    const numVal = parseFlexibleNumber(inputEl.value);
+    student.scores[sub][field] = isNaN(numVal) ? "" : numVal;
 
     const row = inputEl.closest("tr");
     if (!row) return;
@@ -3063,10 +3171,10 @@
     const saeeCell = row.querySelector('[data-calc="saee"]');
     const finalCell = row.querySelector('[data-calc="finalTotal"]');
 
-    if (term1Cell) term1Cell.textContent = calc.term1Avg !== "" ? calc.term1Avg : "-";
-    if (term2Cell) term2Cell.textContent = calc.term2Avg !== "" ? calc.term2Avg : "-";
-    if (saeeCell) saeeCell.textContent = calc.saee !== "" ? calc.saee : "-";
-    if (finalCell) finalCell.textContent = calc.finalTotal !== "" ? calc.finalTotal : "-";
+    if (term1Cell) term1Cell.textContent = calc.term1Avg !== "" ? toArabicDigits(calc.term1Avg) : "-";
+    if (term2Cell) term2Cell.textContent = calc.term2Avg !== "" ? toArabicDigits(calc.term2Avg) : "-";
+    if (saeeCell) saeeCell.textContent = calc.saee !== "" ? toArabicDigits(calc.saee) : "-";
+    if (finalCell) finalCell.textContent = calc.finalTotal !== "" ? toArabicDigits(calc.finalTotal) : "-";
   }
 
   function openGradeEditor(studentId) {
@@ -3096,11 +3204,11 @@
         <th>تشرين الأول</th>
         <th>تشرين الثاني</th>
         <th>كانون الأول</th>
-        <th>معدل الفصل 1</th>
+        <th>معدل الفصل ١</th>
         <th>نصف السنة</th>
         <th>آذار</th>
         <th>نيسان</th>
-        <th>معدل الفصل 2</th>
+        <th>معدل الفصل ٢</th>
         <th>السعي السنوي</th>
         <th>الامتحان النهائي</th>
         <th>النتيجة النهائية</th>
@@ -3115,14 +3223,14 @@
         html += `
           <tr>
             <td><strong>${sub}</strong></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="oct" value="${s.oct ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="nov" value="${s.nov ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="dec" value="${s.dec ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="mid" value="${s.mid ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="mar" value="${s.mar ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="apr" value="${s.apr ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="final" value="${s.final ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
-            <td><input class="score-input" type="number" min="0" max="10" data-sub="${sub}" data-field="second" value="${s.second ?? ""}" oninput="validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="oct" value="${toArabicDigits(s.oct ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="nov" value="${toArabicDigits(s.nov ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="dec" value="${toArabicDigits(s.dec ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="mid" value="${toArabicDigits(s.mid ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="mar" value="${toArabicDigits(s.mar ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="apr" value="${toArabicDigits(s.apr ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="final" value="${toArabicDigits(s.final ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="second" value="${toArabicDigits(s.second ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)"></td>
           </tr>
         `;
       } else {
@@ -3130,18 +3238,18 @@
         html += `
           <tr>
             <td><strong>${sub}</strong></td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="oct" value="${s.oct ?? ""}" oninput="handleLiveScoreInput(this)"></td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="nov" value="${s.nov ?? ""}" oninput="handleLiveScoreInput(this)"></td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="dec" value="${s.dec ?? ""}" oninput="handleLiveScoreInput(this)"></td>
-            <td class="readonly-cell" data-calc="term1">${calc.term1Avg !== "" ? calc.term1Avg : "-"}</td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="mid" value="${s.mid ?? ""}" oninput="handleLiveScoreInput(this)"></td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="mar" value="${s.mar ?? ""}" oninput="handleLiveScoreInput(this)"></td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="apr" value="${s.apr ?? ""}" oninput="handleLiveScoreInput(this)"></td>
-            <td class="readonly-cell" data-calc="term2">${calc.term2Avg !== "" ? calc.term2Avg : "-"}</td>
-            <td class="readonly-cell" data-calc="saee">${calc.saee !== "" ? calc.saee : "-"}</td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="final" value="${s.final ?? ""}" oninput="handleLiveScoreInput(this)"></td>
-            <td class="readonly-cell" data-calc="finalTotal">${calc.finalTotal !== "" ? calc.finalTotal : "-"}</td>
-            <td><input class="score-input" type="number" min="0" max="100" data-sub="${sub}" data-field="second" value="${s.second ?? ""}" oninput="handleLiveScoreInput(this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="oct" value="${toArabicDigits(s.oct ?? "")}" oninput="handleLiveScoreInput(this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="nov" value="${toArabicDigits(s.nov ?? "")}" oninput="handleLiveScoreInput(this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="dec" value="${toArabicDigits(s.dec ?? "")}" oninput="handleLiveScoreInput(this)"></td>
+            <td class="readonly-cell" data-calc="term1">${calc.term1Avg !== "" ? toArabicDigits(calc.term1Avg) : "-"}</td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="mid" value="${toArabicDigits(s.mid ?? "")}" oninput="handleLiveScoreInput(this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="mar" value="${toArabicDigits(s.mar ?? "")}" oninput="handleLiveScoreInput(this)"></td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="apr" value="${toArabicDigits(s.apr ?? "")}" oninput="handleLiveScoreInput(this)"></td>
+            <td class="readonly-cell" data-calc="term2">${calc.term2Avg !== "" ? toArabicDigits(calc.term2Avg) : "-"}</td>
+            <td class="readonly-cell" data-calc="saee">${calc.saee !== "" ? toArabicDigits(calc.saee) : "-"}</td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="final" value="${toArabicDigits(s.final ?? "")}" oninput="handleLiveScoreInput(this)"></td>
+            <td class="readonly-cell" data-calc="finalTotal">${calc.finalTotal !== "" ? toArabicDigits(calc.finalTotal) : "-"}</td>
+            <td><input class="score-input" type="text" inputmode="decimal" data-sub="${sub}" data-field="second" value="${toArabicDigits(s.second ?? "")}" oninput="handleLiveScoreInput(this)"></td>
           </tr>
         `;
       }
@@ -3163,7 +3271,8 @@
     document.querySelectorAll("#gradeEditorTableWrap input.score-input").forEach(inp => {
       const sub = inp.dataset.sub;
       const field = inp.dataset.field;
-      const val = inp.value === "" ? "" : Number(inp.value);
+      const numVal = parseFlexibleNumber(inp.value);
+      const val = isNaN(numVal) ? "" : numVal;
       if (isLower && val !== "" && val > 10) hasOverTen = true;
       student.scores[sub][field] = val;
     });
@@ -3172,7 +3281,7 @@
     openGradeEditor(student.id);
     renderStudentsList();
     if (hasOverTen) {
-      showToast("⚠️ تنبيه: تم إدخال درجة أكبر من 10 في بطاقة التلميذ للصفوف الأولية!", true);
+      showToast("⚠️ تنبيه: تم إدخال درجة أكبر من ١٠ في بطاقة التلميذ للصفوف الأولية!", true);
     } else {
       showToast("تم حفظ درجات التلميذ بنجاح ✅");
     }
@@ -3244,11 +3353,16 @@
     sel.innerHTML = "";
     const sorted = [...appData.students].sort((a, b) => compareArabicNames(a.name, b.name));
     sorted.forEach(st => {
-      sel.innerHTML += `<option value="${st.id}">${st.name} (${st.id})</option>`;
+      sel.innerHTML += `<option value="${st.id}">${st.name} (${toArabicDigits(st.id)})</option>`;
     });
     if (sorted.length > 0) {
       renderParentCard(sel.value);
     }
+  }
+
+  function formatDisplayGradeArabic(val) {
+    if (val === "" || val === null || val === undefined || val === "-") return "-";
+    return toArabicDigits(val);
   }
 
   function renderParentCard(studentId, isolatedMode = false) {
@@ -3296,14 +3410,14 @@
       `;
     } else {
       tableHtml += `
-        <th>تشرين 1</th>
-        <th>تشرين 2</th>
-        <th>كانون 1</th>
-        <th>معدل ف1</th>
+        <th>تشرين ١</th>
+        <th>تشرين ٢</th>
+        <th>كانون ١</th>
+        <th>معدل ف١</th>
         <th>نصف السنة</th>
         <th>آذار</th>
         <th>نيسان</th>
-        <th>معدل ف2</th>
+        <th>معدل ف٢</th>
         <th>السعي السنوي</th>
         <th>الامتحان النهائي</th>
         <th>النتيجة النهائية</th>
@@ -3320,8 +3434,8 @@
         : `<button type="button" class="del-sub-btn no-print" title="حذف المادة" onclick="deleteSubjectFromStudentCard('${student.id}', '${escapedSub}')">✖</button>`;
 
       if (isLower) {
-        const midNum = parseFloat(s.mid);
-        const finVal = parseFloat(s.final);
+        const midNum = parseFlexibleNumber(s.mid);
+        const finVal = parseFlexibleNumber(s.final);
         if (!isNaN(midNum)) {
           sumLowerMid += midNum;
           hasLowerMid = true;
@@ -3343,14 +3457,14 @@
         tableHtml += `
           <tr>
             <td><strong>${sub}</strong>${deleteBtnHtml}</td>
-            <td class="${octCls}">${s.oct !== "" && s.oct !== null && s.oct !== undefined ? s.oct : "-"}</td>
-            <td class="${novCls}">${s.nov !== "" && s.nov !== null && s.nov !== undefined ? s.nov : "-"}</td>
-            <td class="${decCls}">${s.dec !== "" && s.dec !== null && s.dec !== undefined ? s.dec : "-"}</td>
-            <td class="${midCls}">${s.mid !== "" && s.mid !== null && s.mid !== undefined ? s.mid : "-"}</td>
-            <td class="${marCls}">${s.mar !== "" && s.mar !== null && s.mar !== undefined ? s.mar : "-"}</td>
-            <td class="${aprCls}">${s.apr !== "" && s.apr !== null && s.apr !== undefined ? s.apr : "-"}</td>
-            <td class="${finCls}"><strong>${s.final !== "" && s.final !== null && s.final !== undefined ? s.final : "-"}</strong></td>
-            <td class="${secCls}">${s.second !== "" && s.second !== null && s.second !== undefined ? s.second : "-"}</td>
+            <td class="${octCls}">${formatDisplayGradeArabic(s.oct)}</td>
+            <td class="${novCls}">${formatDisplayGradeArabic(s.nov)}</td>
+            <td class="${decCls}">${formatDisplayGradeArabic(s.dec)}</td>
+            <td class="${midCls}">${formatDisplayGradeArabic(s.mid)}</td>
+            <td class="${marCls}">${formatDisplayGradeArabic(s.mar)}</td>
+            <td class="${aprCls}">${formatDisplayGradeArabic(s.apr)}</td>
+            <td class="${finCls}"><strong>${formatDisplayGradeArabic(s.final)}</strong></td>
+            <td class="${secCls}">${formatDisplayGradeArabic(s.second)}</td>
           </tr>
         `;
       } else {
@@ -3358,21 +3472,21 @@
         const subDecision = decisionInfo.applied ? decisionInfo.perSubject[sub] : null;
         const effectiveFinalForSum = subDecision ? subDecision.updated : calc.finalTotal;
 
-        const midNum = parseFloat(s.mid);
-        if (calc.term1Avg !== "" && !isNaN(parseFloat(calc.term1Avg))) {
-          sumTerm1 += parseFloat(calc.term1Avg);
+        const midNum = parseFlexibleNumber(s.mid);
+        if (calc.term1Avg !== "" && !isNaN(parseFlexibleNumber(calc.term1Avg))) {
+          sumTerm1 += parseFlexibleNumber(calc.term1Avg);
           hasTerm1Sum = true;
         }
         if (!isNaN(midNum)) {
           sumMid += midNum;
           hasMidSum = true;
         }
-        if (calc.saee !== "" && !isNaN(parseFloat(calc.saee))) {
-          sumSaee += parseFloat(calc.saee);
+        if (calc.saee !== "" && !isNaN(parseFlexibleNumber(calc.saee))) {
+          sumSaee += parseFlexibleNumber(calc.saee);
           hasSaeeSum = true;
         }
-        if (effectiveFinalForSum !== "" && !isNaN(parseFloat(effectiveFinalForSum))) {
-          sumFinalTotal += parseFloat(effectiveFinalForSum);
+        if (effectiveFinalForSum !== "" && !isNaN(parseFlexibleNumber(effectiveFinalForSum))) {
+          sumFinalTotal += parseFlexibleNumber(effectiveFinalForSum);
           hasFinalTotalSum = true;
         }
 
@@ -3390,24 +3504,24 @@
         const secCls = getGradeColorClass(s.second, false);
 
         const finalTotalDisplay = subDecision
-          ? `<span class="decision-grade-box" title="درجة قرار (+${subDecision.added})"><span class="decision-new-num">${subDecision.updated}</span><span class="decision-old-slash">${subDecision.original}</span></span>`
-          : (calc.finalTotal !== "" ? calc.finalTotal : "-");
+          ? `<span class="decision-grade-box" title="درجة قرار (+${toArabicDigits(subDecision.added)})"><span class="decision-new-num">${toArabicDigits(subDecision.updated)}</span><span class="decision-old-slash">${toArabicDigits(subDecision.original)}</span></span>`
+          : formatDisplayGradeArabic(calc.finalTotal);
 
         tableHtml += `
           <tr>
             <td><strong>${sub}</strong>${deleteBtnHtml}</td>
-            <td class="${octCls}">${s.oct !== "" && s.oct !== null && s.oct !== undefined ? s.oct : "-"}</td>
-            <td class="${novCls}">${s.nov !== "" && s.nov !== null && s.nov !== undefined ? s.nov : "-"}</td>
-            <td class="${decCls}">${s.dec !== "" && s.dec !== null && s.dec !== undefined ? s.dec : "-"}</td>
-            <td class="readonly-cell ${term1Cls}">${calc.term1Avg !== "" ? calc.term1Avg : "-"}</td>
-            <td class="${midCls}">${s.mid !== "" && s.mid !== null && s.mid !== undefined ? s.mid : "-"}</td>
-            <td class="${marCls}">${s.mar !== "" && s.mar !== null && s.mar !== undefined ? s.mar : "-"}</td>
-            <td class="${aprCls}">${s.apr !== "" && s.apr !== null && s.apr !== undefined ? s.apr : "-"}</td>
-            <td class="readonly-cell ${term2Cls}">${calc.term2Avg !== "" ? calc.term2Avg : "-"}</td>
-            <td class="readonly-cell ${saeeCls}">${calc.saee !== "" ? calc.saee : "-"}</td>
-            <td class="${finCls}">${s.final !== "" && s.final !== null && s.final !== undefined ? s.final : "-"}</td>
+            <td class="${octCls}">${formatDisplayGradeArabic(s.oct)}</td>
+            <td class="${novCls}">${formatDisplayGradeArabic(s.nov)}</td>
+            <td class="${decCls}">${formatDisplayGradeArabic(s.dec)}</td>
+            <td class="readonly-cell ${term1Cls}">${formatDisplayGradeArabic(calc.term1Avg)}</td>
+            <td class="${midCls}">${formatDisplayGradeArabic(s.mid)}</td>
+            <td class="${marCls}">${formatDisplayGradeArabic(s.mar)}</td>
+            <td class="${aprCls}">${formatDisplayGradeArabic(s.apr)}</td>
+            <td class="readonly-cell ${term2Cls}">${formatDisplayGradeArabic(calc.term2Avg)}</td>
+            <td class="readonly-cell ${saeeCls}">${formatDisplayGradeArabic(calc.saee)}</td>
+            <td class="${finCls}">${formatDisplayGradeArabic(s.final)}</td>
             <td class="readonly-cell ${finalTotCls}">${finalTotalDisplay}</td>
-            <td class="${secCls}">${s.second !== "" && s.second !== null && s.second !== undefined ? s.second : "-"}</td>
+            <td class="${secCls}">${formatDisplayGradeArabic(s.second)}</td>
           </tr>
         `;
       }
@@ -3417,9 +3531,9 @@
       tableHtml += `
         <tr class="total-summary-row">
           <td colspan="4"><strong>المجموع</strong></td>
-          <td>${hasLowerMid ? sumLowerMid : "-"}</td>
+          <td>${hasLowerMid ? toArabicDigits(sumLowerMid) : "-"}</td>
           <td colspan="2">-</td>
-          <td>${allowFinalSum && hasLowerFinal ? sumLowerFinal : "-"}</td>
+          <td>${allowFinalSum && hasLowerFinal ? toArabicDigits(sumLowerFinal) : "-"}</td>
           <td>-</td>
         </tr>
       `;
@@ -3427,12 +3541,12 @@
       tableHtml += `
         <tr class="total-summary-row">
           <td colspan="4"><strong>المجموع</strong></td>
-          <td>${hasTerm1Sum ? sumTerm1 : "-"}</td>
-          <td>${hasMidSum ? sumMid : "-"}</td>
+          <td>${hasTerm1Sum ? toArabicDigits(sumTerm1) : "-"}</td>
+          <td>${hasMidSum ? toArabicDigits(sumMid) : "-"}</td>
           <td colspan="3">-</td>
-          <td>${hasSaeeSum ? sumSaee : "-"}</td>
+          <td>${hasSaeeSum ? toArabicDigits(sumSaee) : "-"}</td>
           <td>-</td>
-          <td>${allowFinalSum && hasFinalTotalSum ? sumFinalTotal : "-"}</td>
+          <td>${allowFinalSum && hasFinalTotalSum ? toArabicDigits(sumFinalTotal) : "-"}</td>
           <td>-</td>
         </tr>
       `;
@@ -3445,7 +3559,7 @@
       <div class="subject-manage-bar no-print" style="background:#fef9e7; border-color:#f9e79f;">
         <strong style="font-size:13px; color:#9a7d0a;">🏅 درجة القرار (الخامس والسادس):</strong>
         <button type="button" class="btn btn-warning btn-sm" onclick="addDecisionPointsToStudent('${student.id}', 5)">
-          ➕ إضافة 5 درجات قرار ${activeDecisionPts > 0 ? `(الحالي: ${activeDecisionPts})` : ""}
+          ➕ إضافة ٥ درجات قرار ${activeDecisionPts > 0 ? `(الحالي: ${toArabicDigits(activeDecisionPts)})` : ""}
         </button>
         ${activeDecisionPts > 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="resetDecisionPointsForStudent('${student.id}')">✖ إلغاء القرار</button>` : ""}
       </div>
@@ -3461,7 +3575,7 @@
 
     const escapedStudentNameForJs = (student.name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const decisionBadgeHtml = (decisionInfo.applied && activeDecisionPts > 0)
-      ? ` <small style="color:#1e8449; font-weight:bold;">(بقرار ${activeDecisionPts} درجات)</small>`
+      ? ` <small style="color:#1e8449; font-weight:bold;">(بقرار ${toArabicDigits(activeDecisionPts)} درجات)</small>`
       : "";
 
     container.innerHTML = `
@@ -3469,7 +3583,7 @@
         <div class="sheet-header">
           <div>
             <h2 style="margin:0; color:var(--primary);">${appData.settings.schoolName}</h2>
-            <p style="margin:4px 0 0; font-size:13px; color:#555;">بطاقة درجات التلميذ — ${appData.settings.academicYear}</p>
+            <p style="margin:4px 0 0; font-size:13px; color:#555;">بطاقة درجات التلميذ — ${toArabicDigits(appData.settings.academicYear)}</p>
           </div>
           ${appData.settings.logo ? `<img src="${appData.settings.logo}" alt="شعار المدرسة">` : ""}
         </div>

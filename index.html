@@ -515,9 +515,9 @@
       padding: 10px 14px;
       border-radius: 10px;
       margin-bottom: 12px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: bold;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
     }
     .daily-toolbar {
       display: flex;
@@ -569,9 +569,9 @@
     table.daily-excel-table thead th.day-col-th {
       background: #1a5276;
       color: #fff;
-      width: 28px;
-      min-width: 28px;
-      max-width: 30px;
+      width: 30px;
+      min-width: 30px;
+      max-width: 32px;
       padding: 4px 1px;
       vertical-align: middle;
     }
@@ -593,15 +593,15 @@
     table.daily-excel-table thead th.sub-col-th {
       background: #d4e6f1;
       color: #154360;
-      min-width: 64px;
-      width: 68px;
+      min-width: 60px;
+      width: 62px;
       font-size: 11px;
     }
     table.daily-excel-table thead th.teacher-col-th {
       background: #eaf2f8;
       color: #1a5276;
-      min-width: 64px;
-      width: 68px;
+      min-width: 60px;
+      width: 62px;
       font-size: 11px;
     }
     table.daily-excel-table td.day-merged-cell {
@@ -609,20 +609,25 @@
       color: #1a5276;
       font-weight: bold;
       font-size: 12px;
-      width: 28px;
-      min-width: 28px;
-      max-width: 30px;
-      padding: 5px 1px;
+      width: 30px;
+      min-width: 30px;
+      max-width: 32px;
+      padding: 4px 0;
+      text-align: center;
       vertical-align: middle;
+      overflow: hidden;
     }
     .rotated-vertical-word {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transform: rotate(-90deg);
+      transform-origin: center center;
       white-space: nowrap;
       font-weight: bold;
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1;
-      margin: auto;
+      margin: 0 auto;
     }
     table.daily-excel-table td.lesson-num-cell {
       background: #f8fafc;
@@ -632,13 +637,15 @@
       min-width: 28px;
       max-width: 30px;
       padding: 5px 1px;
+      text-align: center;
+      vertical-align: middle;
     }
     table.daily-excel-table tr.day-group-end td {
       border-bottom: 2px solid #1a5276;
     }
     .daily-cell-select {
       width: 100%;
-      min-width: 60px;
+      min-width: 56px;
       padding: 2px 2px;
       font-size: 11px;
       font-weight: bold;
@@ -771,7 +778,7 @@
       body.printing-daily-schedule .daily-schedule-header-bar {
         padding: 4px 8px !important;
         margin-bottom: 5px !important;
-        font-size: 13px !important;
+        font-size: 12.5px !important;
       }
       body.printing-daily-schedule .daily-excel-wrap {
         overflow: visible !important;
@@ -781,33 +788,48 @@
         width: 100% !important;
         min-width: 0 !important;
         table-layout: fixed !important;
-        font-size: 7.2pt !important;
+        font-size: 7pt !important;
       }
       body.printing-daily-schedule table.daily-excel-table th,
       body.printing-daily-schedule table.daily-excel-table td {
-        padding: 2.2px 1px !important;
+        padding: 2px 1px !important;
         white-space: normal !important;
         word-break: break-word !important;
       }
       body.printing-daily-schedule table.daily-excel-table thead th.day-col-th,
-      body.printing-daily-schedule table.daily-excel-table td.day-merged-cell,
+      body.printing-daily-schedule table.daily-excel-table td.day-merged-cell {
+        width: 24px !important;
+        min-width: 24px !important;
+        max-width: 24px !important;
+        padding: 2px 0 !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        overflow: hidden !important;
+      }
       body.printing-daily-schedule table.daily-excel-table thead th.lesson-col-th,
       body.printing-daily-schedule table.daily-excel-table td.lesson-num-cell {
         width: 20px !important;
         min-width: 20px !important;
         max-width: 20px !important;
         padding: 2px 0 !important;
+        text-align: center !important;
+        vertical-align: middle !important;
       }
       body.printing-daily-schedule .rotated-vertical-word {
-        font-size: 7.2pt !important;
+        display: inline-block !important;
+        transform: rotate(-90deg) !important;
+        transform-origin: center center !important;
+        font-size: 6.8pt !important;
+        line-height: 1 !important;
         white-space: nowrap !important;
+        text-align: center !important;
       }
       body.printing-daily-schedule .daily-cell-select {
         border: none !important;
         padding: 0 !important;
         min-width: 0 !important;
         width: 100% !important;
-        font-size: 7pt !important;
+        font-size: 6.8pt !important;
         appearance: none;
         -webkit-appearance: none;
         background: transparent !important;
@@ -1392,7 +1414,7 @@
     <!-- التبويب ٥: جدول الدروس اليومية -->
     <div id="dailyScheduleTab" class="hidden">
       <div class="card daily-schedule-card">
-        <div class="daily-schedule-header-bar">جدول الدروس اليومية</div>
+        <div class="daily-schedule-header-bar">ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ٢٠٢٦ - ٢٠٢٧</div>
 
         <div class="daily-toolbar no-print">
           <div class="daily-toolbar-group">
@@ -4386,7 +4408,7 @@
   }
 
   function exportDailySchedulePdf() {
-    document.title = sanitizePdfFileName("جدول_الدروس_اليومية");
+    document.title = sanitizePdfFileName("ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ٢٠٢٦ - ٢٠٢٧");
     document.body.classList.add("printing-daily-schedule");
     window.print();
   }
@@ -4419,14 +4441,13 @@
 
   function exportDailyScheduleExcel() {
     const rows = buildDailyScheduleExportRows();
-    const schoolTitle = appData.settings.schoolName || "مدرسة الحدباء الابتدائية المختلطة";
-    const yearTitle = toArabicDigits(appData.settings.academicYear || "");
+    const headingTitle = "ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ٢٠٢٦ - ٢٠٢٧";
 
     let htmlTable = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
       <head><meta charset="UTF-8" /></head>
       <body dir="rtl">
         <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma,Arial,sans-serif;">
-          <tr><td colspan="20" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:16px;">${schoolTitle} — جدول الدروس اليومية (${yearTitle})</td></tr>
+          <tr><td colspan="20" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:16px;">${headingTitle}</td></tr>
     `;
 
     rows.forEach((r, rIdx) => {
@@ -4452,13 +4473,12 @@
 
   function exportDailyScheduleWord() {
     const rows = buildDailyScheduleExportRows();
-    const schoolTitle = appData.settings.schoolName || "مدرسة الحدباء الابتدائية المختلطة";
-    const yearTitle = toArabicDigits(appData.settings.academicYear || "");
+    const headingTitle = "ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ٢٠٢٦ - ٢٠٢٧";
 
     let wordHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
       <head><meta charset="UTF-8" /></head>
       <body dir="rtl" style="font-family:Tahoma,Arial,sans-serif;">
-        <h2 style="text-align:center; color:#1a5276;">${schoolTitle} — جدول الدروس اليومية (${yearTitle})</h2>
+        <h2 style="text-align:center; color:#1a5276;">${headingTitle}</h2>
         <table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse; width:100%; text-align:center; font-size:10pt;">
     `;
 

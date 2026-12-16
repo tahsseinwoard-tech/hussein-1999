@@ -750,6 +750,25 @@
       padding: 10px;
       margin-bottom: 8px;
     }
+    .extract-prompt-box {
+      background: #eaf2f8;
+      border: 1px solid #2980b9;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .extract-prompt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+    }
     .excel-header-builder-card {
       border: 2px solid var(--accent);
       background: #ffffff;
@@ -792,22 +811,6 @@
     .custom-staff-preview-table th {
       background: #1e8449;
       color: #ffffff;
-    }
-
-    /* نافذة تنبيه إضافة عنوان جديد من الملف */
-    .import-prompt-banner {
-      background: #fef9e7;
-      border: 2px solid #d68910;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      color: #7d5a00;
-    }
-    .import-prompt-banner strong {
-      display: block;
-      font-size: 14px;
-      margin-bottom: 4px;
-      color: #6e4700;
     }
 
     .qr-box {
@@ -898,7 +901,7 @@
       body.printing-daily-schedule table.daily-excel-table thead th.lesson-col-th,
       body.printing-daily-schedule table.daily-excel-table td.lesson-num-cell {
         width: 20px !important;
-        min-width: 20px;
+        min-width: 20px !important;
         max-width: 20px;
         padding: 2px 0 !important;
         text-align: center !important;
@@ -1407,7 +1410,7 @@
             </div>
           </div>
 
-          <!-- قسم الفقرات المضافة وتعديلها وأخذ المعلومات من ملف -->
+          <!-- قسم الفقرات المضافة وتعديلها وأخذ المعلومات من ملف داخل الاستمارة -->
           <div class="custom-fields-box" id="customFormSectionsContainer">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;" class="no-print">
               <strong style="color:var(--primary); font-size:14px;">الفقرات الإضافية في الاستمارة:</strong>
@@ -1416,13 +1419,16 @@
                 <button type="button" class="btn btn-warning btn-sm" onclick="toggleEditCustomFieldsBox()">✏️ تعديل الاستمارة</button>
                 <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
                   📂 أخذ المعلومات من ملف
-                  <input type="file" id="importStaffFormFileInput" accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt" onchange="handleImportStaffInfoFromFile(event)" style="display:none;" />
+                  <input type="file" id="extractFromFileInput" accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt,image/*" onchange="handleExtractInfoFromFile(event)" style="display:none;" />
                 </label>
               </div>
             </div>
 
-            <!-- تنبيه العناوين غير الموجودة في الاستمارة (نعم / لا) -->
-            <div id="unmatchedFileFieldsPromptBox" class="import-prompt-banner hidden no-print"></div>
+            <!-- تنبيهات العناوين غير الموجودة في الاستمارة عند أخذ المعلومات من ملف -->
+            <div id="missingHeadersPromptBox" class="extract-prompt-box hidden no-print">
+              <strong style="color:#1a5276; font-size:13px;">⚠️ تم العثور على عناوين في الملف غير موجودة في الاستمارة الحالية — هل ترغب في إضافتها؟</strong>
+              <div id="missingHeadersPromptList"></div>
+            </div>
 
             <!-- صندوق إضافة فقرة جديدة وتحديد مكانها -->
             <div id="addCustomFieldBox" class="custom-section-panel hidden no-print">
@@ -1626,9 +1632,11 @@
 
 </div>
 
-<!-- مكتبات Firebase Realtime Database السحابية -->
+<!-- مكتبات Firebase Realtime Database السحابية وقراءة ملفات الإكسل (جميع الصفحات) و PDF -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
   const FIREBASE_CONFIG = {
@@ -1689,6 +1697,27 @@
     if (pos === "معاون 1") return "معاون ١";
     if (pos === "معاون 2") return "معاون ٢";
     return pos || "";
+  }
+
+  function syncPositionDateVisibility() {
+    const posSelect = document.getElementById("tf_position");
+    const wrapper = document.getElementById("positionDateFieldWrapper");
+    const dateInput = document.getElementById("tf_positionDate");
+    if (!posSelect || !wrapper) return;
+    const selectedPos = (posSelect.value || "").trim();
+    const shouldShow =
+      selectedPos === "مدير المدرسة" ||
+      selectedPos === "معاون 1" ||
+      selectedPos === "معاون 2" ||
+      selectedPos === "معاون ١" ||
+      selectedPos === "معاون ٢";
+
+    if (shouldShow) {
+      wrapper.classList.remove("hidden");
+    } else {
+      wrapper.classList.add("hidden");
+      if (dateInput) dateInput.value = "";
+    }
   }
 
   const ACADEMIC_YEARS_LIST = [];
@@ -1901,7 +1930,7 @@
         scores: {
           "التربية الإسلامية": { oct: 88, nov: 92, dec: 90, mid: 94, mar: 91, apr: 93, final: 95, second: "" },
           "اللغة العربية": { oct: 82, nov: 85, dec: 84, mid: 86, mar: 88, apr: 90, final: 89, second: "" },
-          "اللغة الإنجليزية": { oct: 79, nov: 81, dec: 80, mid: 84, mar: 85, apr: 87, final: 86, second: "" },
+          "الغة الإنجليزية": { oct: 79, nov: 81, dec: 80, mid: 84, mar: 85, apr: 87, final: 86, second: "" },
           "الرياضيات": { oct: 75, nov: 78, dec: 80, mid: 82, mar: 84, apr: 86, final: 85, second: "" },
           "العلوم": { oct: 85, nov: 87, dec: 88, mid: 90, mar: 91, apr: 92, final: 90, second: "" },
           "الاجتماعيات": { oct: 84, nov: 86, dec: 85, mid: 88, mar: 89, apr: 90, final: 91, second: "" },
@@ -1922,6 +1951,7 @@
   function normalizeArabicComparableName(name) {
     return (name || "")
       .trim()
+      .replace(/^(أ\.|أستاذ|الأستاذ|معلم|معلمة|معلمة جامعية|معلم جامعي|المدير|المعاون)\s+/u, "")
       .replace(/\s+/g, " ")
       .replace(/[أإآ]/g, "ا")
       .replace(/ة/g, "ه")
@@ -1960,26 +1990,6 @@
     if (val === "معاون ١") return "معاون 1";
     if (val === "معاون ٢") return "معاون 2";
     return val;
-  }
-
-  function isAdministrativeLeadershipPosition(posVal) {
-    const norm = normalizeStaffPositionValue(posVal);
-    return norm === "مدير المدرسة" || norm === "معاون 1" || norm === "معاون 2";
-  }
-
-  function syncPositionDateVisibility() {
-    const posSel = document.getElementById("tf_position");
-    const wrapper = document.getElementById("positionDateFieldWrapper");
-    const inputEl = document.getElementById("tf_positionDate");
-    if (!posSel || !wrapper) return;
-
-    const showDate = isAdministrativeLeadershipPosition(posSel.value);
-    if (showDate) {
-      wrapper.classList.remove("hidden");
-    } else {
-      wrapper.classList.add("hidden");
-      if (inputEl) inputEl.value = "";
-    }
   }
 
   function normalizeSubjectsOrderForGrades(dataObj) {
@@ -2075,9 +2085,6 @@
       const normPos = normalizeStaffPositionValue(rawPos);
       const nextInfo = Object.assign({}, m.infoForm || {});
       if (nextInfo.position) nextInfo.position = normalizeStaffPositionValue(nextInfo.position);
-      if (!isAdministrativeLeadershipPosition(normPos)) {
-        nextInfo.positionDate = "";
-      }
       nextInfo.customFields = Array.isArray(nextInfo.customFields) ? nextInfo.customFields : [];
       return {
         ...m,
@@ -2553,7 +2560,9 @@
       return;
     }
     const isExemptFromSubjectsAndClasses =
-      isAdministrativeLeadershipPosition(position) ||
+      position === "مدير المدرسة" ||
+      position === "معاون 1" ||
+      position === "معاون 2" ||
       specialty === "المرشد التربوي";
 
     if (!isExemptFromSubjectsAndClasses && (subjects.length === 0 || classIds.length === 0)) {
@@ -2578,9 +2587,6 @@
         if (!existing.infoForm) existing.infoForm = {};
         existing.infoForm.fullName = existing.infoForm.fullName || name;
         if (position) existing.infoForm.position = position;
-        if (!isAdministrativeLeadershipPosition(position)) {
-          existing.infoForm.positionDate = "";
-        }
         if (specialty) existing.infoForm.specialty = specialty;
       }
       showToast("تم تحديث بيانات المعلم وصلاحياته ✅");
@@ -2594,7 +2600,7 @@
         specialty,
         subjects,
         classIds,
-        infoForm: { fullName: name, position, specialty, positionDate: "", customFields: [] }
+        infoForm: { fullName: name, position, specialty, customFields: [] }
       });
       showToast("تمت إضافة عضو الكادر بنجاح ✅");
     }
@@ -2699,7 +2705,6 @@
   /* ==================== استمارة معلومات المعلم + الفقرات المضافة + أخذ المعلومات من ملف ==================== */
   let tempTeacherDocs = [];
   let tempCustomFields = [];
-  let pendingUnmatchedFileEntries = [];
 
   const STANDARD_FORM_FIELD_LABELS = {
     fullName: "الاسم الرباعي واللقب",
@@ -2755,8 +2760,8 @@
     if (sel && sel.value) {
       openTeacherInfoFormFor(sel.value);
     } else {
-      card.classList.remove("hidden");
       syncPositionDateVisibility();
+      card.classList.remove("hidden");
     }
   }
 
@@ -2778,8 +2783,6 @@
     const member = (appData.staff || []).find(m => m.id === staffId);
     document.getElementById("formSchoolHeader").textContent = appData.settings.schoolName || "مدرسة الحدباء الابتدائية المختلطة";
     const info = (member && member.infoForm) ? member.infoForm : {};
-    const posVal = info.position || (member ? member.position : "") || "";
-
     document.getElementById("tf_fullName").value = info.fullName || (member ? member.name : "");
     document.getElementById("tf_gender").value = info.gender || "";
     document.getElementById("tf_birthDate").value = info.birthDate || "";
@@ -2794,8 +2797,8 @@
     document.getElementById("tf_jobTitle").value = info.jobTitle || "";
     document.getElementById("tf_jobNumber").value = info.jobNumber ? toArabicDigits(info.jobNumber) : "";
     document.getElementById("tf_employmentType").value = info.employmentType || "";
-    document.getElementById("tf_position").value = posVal;
-    document.getElementById("tf_positionDate").value = isAdministrativeLeadershipPosition(posVal) ? (info.positionDate || "") : "";
+    document.getElementById("tf_position").value = info.position || (member ? member.position : "") || "";
+    document.getElementById("tf_positionDate").value = info.positionDate || "";
     document.getElementById("tf_hireDate").value = info.hireDate || "";
     document.getElementById("tf_currentSchoolStartDate").value = info.currentSchoolStartDate || "";
     document.getElementById("tf_startOrder").value = info.startOrder || "";
@@ -2815,12 +2818,8 @@
     tempCustomFields = Array.isArray(info.customFields) ? JSON.parse(JSON.stringify(info.customFields)) : [];
     renderCustomFormFields();
 
-    pendingUnmatchedFileEntries = [];
-    const promptBox = document.getElementById("unmatchedFileFieldsPromptBox");
-    if (promptBox) {
-      promptBox.classList.add("hidden");
-      promptBox.innerHTML = "";
-    }
+    const promptBox = document.getElementById("missingHeadersPromptBox");
+    if (promptBox) promptBox.classList.add("hidden");
   }
 
   function toggleAddCustomFieldBox(forceState = null) {
@@ -2891,7 +2890,7 @@
     if (!document.getElementById("editCustomFieldsBox").classList.contains("hidden")) {
       renderEditCustomFieldsList();
     }
-    showToast(`تمت إضافة فقرة (${label}) في الاستمارة ✅`);
+    showToast(`تمت إضافة فقرة (${label}) في الاستمارة الحالية ✅`);
   }
 
   function renderCustomFormFields() {
@@ -3006,12 +3005,12 @@
     showToast("تم حذف الفقرة ✅");
   }
 
-  /* ==================== أخذ المعلومات من ملف (PDF / إكسل / وورد) ==================== */
-  function mapHeaderToStandardFieldKey(rawHeader) {
+  /* ==================== أخذ المعلومات من ملف (PDF / إكسل / وورد / صورة) بدون إرفاق الملف ==================== */
+  function mapHeaderToStandardKey(rawHeader) {
     const norm = normalizeArabicComparableName(rawHeader);
     if (!norm) return null;
-    if (norm.includes("الاسم") || norm === "الاسم الرباعي واللقب") return "fullName";
-    if (norm.includes("الجنس")) return "gender";
+    if (norm.includes("الاسم") || norm === "الاسم الرباعي واللقب" || norm === "الاسم الثلاثي" || norm === "الاسم الكامل") return "fullName";
+    if (norm.includes("الجنس") || norm === "النوع") return "gender";
     if (norm.includes("التولد") || norm.includes("الميلاد")) return "birthDate";
     if (norm.includes("الام") || norm.includes("الوالده")) return "motherName";
     if (norm.includes("الزوجه")) return "wifeName";
@@ -3039,220 +3038,201 @@
     return null;
   }
 
-  function normalizeDateValueForInput(rawVal) {
-    const clean = toWesternDigits(String(rawVal || "")).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
-    const slashMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (slashMatch) {
-      const d = slashMatch[1].padStart(2, "0");
-      const m = slashMatch[2].padStart(2, "0");
-      const y = slashMatch[3];
-      return `${y}-${m}-${d}`;
-    }
-    return "";
+  function isNameMatchForPerson(candidateText, targetNamesList) {
+    const candNorm = normalizeArabicComparableName(candidateText);
+    if (!candNorm || candNorm.length < 3) return false;
+    return targetNamesList.some(tName => {
+      const tNorm = normalizeArabicComparableName(tName);
+      if (!tNorm || tNorm.length < 3) return false;
+      if (candNorm === tNorm || candNorm.includes(tNorm) || tNorm.includes(candNorm)) return true;
+      const tTokens = tNorm.split(" ").filter(Boolean);
+      const cTokens = candNorm.split(" ").filter(Boolean);
+      if (tTokens.length >= 2 && cTokens.length >= 2) {
+        const minLen = Math.min(tTokens.length, cTokens.length);
+        let matchedCount = 0;
+        for (let i = 0; i < minLen; i++) {
+          if (tTokens[i] === cTokens[i]) matchedCount++;
+        }
+        if (matchedCount >= Math.min(3, minLen)) return true;
+      }
+      return false;
+    });
   }
 
-  function applyValueToStandardField(fieldKey, rawVal) {
-    const valStr = String(rawVal ?? "").trim();
-    if (!valStr) return;
+  function applyValueToStandardField(key, val) {
+    if (val === undefined || val === null || String(val).trim() === "") return;
+    const strVal = String(val).trim();
+    const elMap = {
+      fullName: "tf_fullName",
+      gender: "tf_gender",
+      birthDate: "tf_birthDate",
+      motherName: "tf_motherName",
+      wifeName: "tf_wifeName",
+      childrenCount: "tf_childrenCount",
+      nationalId: "tf_nationalId",
+      rationCard: "tf_rationCard",
+      gradYear: "tf_gradYear",
+      education: "tf_education",
+      specialty: "tf_specialty",
+      jobTitle: "tf_jobTitle",
+      jobNumber: "tf_jobNumber",
+      employmentType: "tf_employmentType",
+      position: "tf_position",
+      positionDate: "tf_positionDate",
+      hireDate: "tf_hireDate",
+      currentSchoolStartDate: "tf_currentSchoolStartDate",
+      startOrder: "tf_startOrder",
+      firstHireOrder: "tf_firstHireOrder",
+      phone: "tf_phone",
+      residence: "tf_residence",
+      address: "tf_address",
+      neighborhood: "tf_neighborhood",
+      alley: "tf_alley",
+      mahalla: "tf_mahalla"
+    };
+    const inputId = elMap[key];
+    if (!inputId) return;
+    const inputEl = document.getElementById(inputId);
+    if (!inputEl) return;
 
-    if (fieldKey === "childrenCount") {
-      document.getElementById("tf_childrenCount").value = toArabicDigits(toWesternDigits(valStr).replace(/[^0-9]/g, ""));
-    } else if (fieldKey === "birthDate" || fieldKey === "hireDate" || fieldKey === "currentSchoolStartDate") {
-      const iso = normalizeDateValueForInput(valStr);
-      const el = document.getElementById("tf_" + fieldKey);
-      if (iso && el) el.value = iso;
-    } else if (fieldKey === "position") {
-      const normalizedPos = normalizeStaffPositionValue(valStr);
-      const posSel = document.getElementById("tf_position");
-      const matchedOpt = Array.from(posSel.options).find(o =>
-        normalizeArabicComparableName(o.value) === normalizeArabicComparableName(normalizedPos) ||
-        normalizeArabicComparableName(formatPositionLabelArabic(o.value)) === normalizeArabicComparableName(formatPositionLabelArabic(normalizedPos))
-      );
-      if (matchedOpt) {
-        posSel.value = matchedOpt.value;
-        syncPositionDateVisibility();
+    if (key === "position") {
+      const normPos = normalizeStaffPositionValue(strVal);
+      inputEl.value = normPos;
+      syncPositionDateVisibility();
+    } else if (key === "phone") {
+      inputEl.value = normalizeLocalZeroSeven(strVal);
+    } else if (key === "childrenCount") {
+      inputEl.value = toArabicDigits(toWesternDigits(strVal).replace(/[^0-9]/g, ""));
+    } else if (inputEl.type === "date") {
+      const cleanedDate = toWesternDigits(strVal).replace(/\//g, "-").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(cleanedDate)) {
+        inputEl.value = cleanedDate;
       }
-    } else if (fieldKey === "positionDate") {
-      const currentPos = document.getElementById("tf_position").value;
-      if (isAdministrativeLeadershipPosition(currentPos)) {
-        const iso = normalizeDateValueForInput(valStr);
-        if (iso) document.getElementById("tf_positionDate").value = iso;
-      }
-    } else if (fieldKey === "phone") {
-      document.getElementById("tf_phone").value = normalizeLocalZeroSeven(valStr) || valStr;
     } else {
-      const el = document.getElementById("tf_" + fieldKey);
-      if (el) {
-        if (el.tagName === "SELECT") {
-          const matchedOpt = Array.from(el.options).find(o =>
-            normalizeArabicComparableName(o.value) === normalizeArabicComparableName(valStr) ||
-            normalizeArabicComparableName(o.textContent) === normalizeArabicComparableName(valStr)
-          );
-          if (matchedOpt) el.value = matchedOpt.value;
-        } else {
-          el.value = toArabicDigits(valStr);
-        }
-      }
+      inputEl.value = toArabicDigits(strVal);
     }
   }
 
-  function extractKeyValuePairsFromText(rawText, targetStaffName) {
-    const entries = [];
-    const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const targetNorm = normalizeArabicComparableName(targetStaffName);
+  async function extractPairsFromSpreadsheetFile(file, targetNamesList) {
+    if (typeof XLSX === "undefined") return [];
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: "array" });
+    const extractedPairs = [];
 
-    let activeBlockMatchesTarget = !targetNorm;
-    lines.forEach(line => {
-      if (targetNorm && (line.includes("الاسم") || line.length <= 60)) {
-        const lineNorm = normalizeArabicComparableName(line);
-        if (lineNorm.includes(targetNorm)) {
-          activeBlockMatchesTarget = true;
+    wb.SheetNames.forEach(sheetName => {
+      const ws = wb.Sheets[sheetName];
+      const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      if (!Array.isArray(matrix) || matrix.length === 0) return;
+
+      // البحث عن صف العناوين وأي صف يطابق اسم المعلم في هذه الصفحة
+      for (let r = 0; r < matrix.length; r++) {
+        const row = matrix[r] || [];
+        const matchedPersonInRow = row.some(cell => isNameMatchForPerson(String(cell), targetNamesList));
+        if (matchedPersonInRow) {
+          // البحث عن أقرب صف عناوين أعلى هذا الصف
+          let headerRow = null;
+          for (let hr = r - 1; hr >= 0; hr--) {
+            const candidateHdr = matrix[hr] || [];
+            const nonEmptyHdrs = candidateHdr.filter(c => String(c || "").trim() !== "");
+            if (nonEmptyHdrs.length >= 2) {
+              headerRow = candidateHdr;
+              break;
+            }
+          }
+          if (!headerRow) headerRow = matrix[0] || [];
+
+          headerRow.forEach((hCell, cIdx) => {
+            const hTitle = String(hCell || "").trim();
+            const vCell = String(row[cIdx] !== undefined ? row[cIdx] : "").trim();
+            if (hTitle && vCell && !isNameMatchForPerson(hTitle, targetNamesList)) {
+              extractedPairs.push({ label: hTitle, value: vCell });
+            }
+          });
         }
-      }
-      if (!activeBlockMatchesTarget) return;
-
-      const sepMatch = line.match(/^([^:：\-\|]{2,45})\s*[:：\-–|]\s*(.+)$/);
-      if (sepMatch) {
-        const k = sepMatch[1].trim();
-        const v = sepMatch[2].trim();
-        if (k && v) entries.push({ key: k, value: v });
       }
     });
 
-    return entries;
+    return extractedPairs;
   }
 
-  function parseTabularOrHtmlContent(contentStr, targetStaffName) {
-    const entries = [];
-    const targetNorm = normalizeArabicComparableName(targetStaffName);
-
-    // إذا كان الملف HTML/XLS/DOC
-    if (/<table|<tr|<td|<th/i.test(contentStr)) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(contentStr, "text/html");
-      const trs = Array.from(doc.querySelectorAll("tr"));
-      if (trs.length >= 2) {
-        const headers = Array.from(trs[0].querySelectorAll("th,td")).map(c => c.textContent.trim());
-        const nameColIdx = headers.findIndex(h => normalizeArabicComparableName(h).includes("الاسم"));
-        let selectedRow = null;
-
-        for (let r = 1; r < trs.length; r++) {
-          const cells = Array.from(trs[r].querySelectorAll("th,td")).map(c => c.textContent.trim());
-          const rowJoinedNorm = normalizeArabicComparableName(cells.join(" "));
-          const cellNameNorm = nameColIdx >= 0 ? normalizeArabicComparableName(cells[nameColIdx] || "") : "";
-          if (targetNorm && (cellNameNorm.includes(targetNorm) || targetNorm.includes(cellNameNorm) || rowJoinedNorm.includes(targetNorm))) {
-            selectedRow = cells;
-            break;
-          }
-        }
-        if (!selectedRow && trs.length === 2) {
-          selectedRow = Array.from(trs[1].querySelectorAll("th,td")).map(c => c.textContent.trim());
-        }
-        if (selectedRow) {
-          headers.forEach((h, i) => {
-            if (h && selectedRow[i] !== undefined && selectedRow[i] !== "") {
-              entries.push({ key: h, value: selectedRow[i] });
-            }
-          });
-          return entries;
-        }
-      }
-      const plainFromHtml = doc.body ? doc.body.innerText : contentStr;
-      return extractKeyValuePairsFromText(plainFromHtml, targetStaffName);
+  async function extractPairsFromPdfFile(file, targetNamesList) {
+    if (typeof pdfjsLib === "undefined") return [];
+    if (pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const pairs = [];
 
-    // إذا كان ملف CSV أو نص مفصول بفواصل/تبويب
-    const lines = contentStr.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (lines.length >= 2 && (lines[0].includes(",") || lines[0].includes("\t") || lines[0].includes("؛"))) {
-      const delim = lines[0].includes("\t") ? "\t" : (lines[0].includes("؛") ? "؛" : ",");
-      const headers = lines[0].split(delim).map(h => h.replace(/^"|"$/g, "").trim());
-      const nameColIdx = headers.findIndex(h => normalizeArabicComparableName(h).includes("الاسم"));
-      let matchedRow = null;
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const textContent = await page.getTextContent();
+      const linesMap = {};
+      textContent.items.forEach(item => {
+        const yKey = Math.round((item.transform && item.transform[5]) || 0);
+        if (!linesMap[yKey]) linesMap[yKey] = [];
+        linesMap[yKey].push(item.str);
+      });
+      const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+      const pageLines = sortedYs.map(y => linesMap[y].join(" ").replace(/\s+/g, " ").trim()).filter(Boolean);
+      const fullPageText = pageLines.join("\n");
 
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(delim).map(c => c.replace(/^"|"$/g, "").trim());
-        const rowNorm = normalizeArabicComparableName(cols.join(" "));
-        const cellNameNorm = nameColIdx >= 0 ? normalizeArabicComparableName(cols[nameColIdx] || "") : "";
-        if (targetNorm && (cellNameNorm.includes(targetNorm) || targetNorm.includes(cellNameNorm) || rowNorm.includes(targetNorm))) {
-          matchedRow = cols;
-          break;
-        }
-      }
-      if (!matchedRow && lines.length === 2) {
-        matchedRow = lines[1].split(delim).map(c => c.replace(/^"|"$/g, "").trim());
-      }
-      if (matchedRow) {
-        headers.forEach((h, i) => {
-          if (h && matchedRow[i] !== undefined && matchedRow[i] !== "") {
-            entries.push({ key: h, value: matchedRow[i] });
+      if (isNameMatchForPerson(fullPageText, targetNamesList)) {
+        pageLines.forEach(line => {
+          const sepMatch = line.match(/^([^:：\-–|]+)[:：\-–|]\s*(.+)$/);
+          if (sepMatch) {
+            const k = sepMatch[1].trim();
+            const v = sepMatch[2].trim();
+            if (k && v) pairs.push({ label: k, value: v });
           }
         });
-        return entries;
       }
     }
-
-    return extractKeyValuePairsFromText(contentStr, targetStaffName);
+    return pairs;
   }
 
-  function extractReadableTextFromBinaryFallback(arrayBuffer) {
-    const bytes = new Uint8Array(arrayBuffer);
-    let raw = "";
-    for (let i = 0; i < bytes.length; i++) {
-      const b = bytes[i];
-      if ((b >= 32 && b <= 126) || b === 10 || b === 13) {
-        raw += String.fromCharCode(b);
-      } else {
-        raw += " ";
-      }
+  async function extractPairsFromTextOrDocFile(file, targetNamesList) {
+    const rawText = await file.text();
+    const cleanText = rawText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const pairs = [];
+    if (isNameMatchForPerson(cleanText, targetNamesList)) {
+      lines.forEach(line => {
+        const sepMatch = line.match(/^([^:：\-–|]+)[:：\-–|]\s*(.+)$/);
+        if (sepMatch) {
+          pairs.push({ label: sepMatch[1].trim(), value: sepMatch[2].trim() });
+        }
+      });
     }
-    try {
-      const utf8Decoder = new TextDecoder("utf-8", { fatal: false });
-      const decoded = utf8Decoder.decode(bytes);
-      const arabicChunks = decoded.match(/[\u0600-\u06FF0-9٠-٩a-zA-Z\s:：\-–/،.()]{4,}/g);
-      if (arabicChunks && arabicChunks.length > 0) {
-        return arabicChunks.join("\n");
-      }
-    } catch (e) {}
-    return raw;
+    return pairs;
   }
 
-  function processExtractedEntriesForCurrentForm(entries) {
-    const promptBox = document.getElementById("unmatchedFileFieldsPromptBox");
-    pendingUnmatchedFileEntries = [];
+  function processExtractedPairsIntoForm(pairs) {
+    const missingPrompts = [];
 
-    if (!entries || entries.length === 0) {
-      if (promptBox) promptBox.classList.add("hidden");
-      showToast("⚠️ لم يتم العثور على بيانات مطابقة لصاحب الاستمارة في الملف المختار.", true);
-      return;
-    }
+    pairs.forEach(pair => {
+      const cleanLabel = (pair.label || "").trim();
+      const cleanVal = (pair.value || "").trim();
+      if (!cleanLabel || !cleanVal) return;
 
-    let filledCount = 0;
-    entries.forEach(item => {
-      const cleanKey = (item.key || "").trim();
-      const cleanVal = String(item.value ?? "").trim();
-      if (!cleanKey || !cleanVal) return;
-
-      const stdKey = mapHeaderToStandardFieldKey(cleanKey);
+      const stdKey = mapHeaderToStandardKey(cleanLabel);
       if (stdKey) {
         applyValueToStandardField(stdKey, cleanVal);
-        filledCount++;
         return;
       }
 
+      const normLabel = normalizeArabicComparableName(cleanLabel);
       const existingCustom = tempCustomFields.find(cf =>
-        normalizeArabicComparableName(cf.label) === normalizeArabicComparableName(cleanKey)
+        normalizeArabicComparableName(cf.label) === normLabel
       );
       if (existingCustom) {
         existingCustom.value = toArabicDigits(cleanVal);
-        filledCount++;
         return;
       }
 
-      pendingUnmatchedFileEntries.push({
-        label: cleanKey,
-        value: toArabicDigits(cleanVal)
-      });
+      if (!missingPrompts.some(m => normalizeArabicComparableName(m.label) === normLabel)) {
+        missingPrompts.push({ label: cleanLabel, value: toArabicDigits(cleanVal) });
+      }
     });
 
     renderCustomFormFields();
@@ -3260,86 +3240,97 @@
       renderEditCustomFieldsList();
     }
 
-    if (pendingUnmatchedFileEntries.length > 0 && promptBox) {
-      const itemsSummary = pendingUnmatchedFileEntries
-        .map(u => `<span class="pill-tag">${u.label}: ${u.value}</span>`)
-        .join(" ");
-      promptBox.innerHTML = `
-        <strong>⚠️ تنبيه: العنوان الموجود في الملف غير موجود في الاستمارة، هل ترغب في إضافته؟</strong>
-        <div style="margin:6px 0;">${itemsSummary}</div>
-        <div class="actions-row" style="margin-top:8px;">
-          <button type="button" class="btn btn-success btn-sm" onclick="confirmAddUnmatchedFileFields(true)">نعم</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="confirmAddUnmatchedFileFields(false)">لا</button>
-        </div>
-      `;
-      promptBox.classList.remove("hidden");
-    } else if (promptBox) {
-      promptBox.classList.add("hidden");
-      promptBox.innerHTML = "";
-    }
+    const promptBox = document.getElementById("missingHeadersPromptBox");
+    const promptList = document.getElementById("missingHeadersPromptList");
+    if (!promptBox || !promptList) return;
 
-    showToast(`تم تعبئة (${toArabicDigits(filledCount)}) حقل من الملف تلقائياً ✅`);
+    if (missingPrompts.length > 0) {
+      promptBox.classList.remove("hidden");
+      promptList.innerHTML = missingPrompts.map((mp, idx) => `
+        <div class="extract-prompt-row" id="missingPromptRow_${idx}">
+          <div>
+            <strong>العنوان في الملف:</strong> <span class="pill-tag">${mp.label}</span>
+            <span style="font-size:12px; color:#334155;">— القيمة: <strong>${mp.value}</strong></span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-success btn-sm" onclick="confirmAddMissingHeaderPrompt(${idx}, true)">نعم</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="confirmAddMissingHeaderPrompt(${idx}, false)">لا</button>
+          </div>
+        </div>
+      `).join("");
+      window._pendingMissingHeaderPrompts = missingPrompts;
+    } else {
+      promptBox.classList.add("hidden");
+      promptList.innerHTML = "";
+      window._pendingMissingHeaderPrompts = [];
+    }
   }
 
-  function confirmAddUnmatchedFileFields(acceptAdd) {
-    const promptBox = document.getElementById("unmatchedFileFieldsPromptBox");
-    if (acceptAdd && pendingUnmatchedFileEntries.length > 0) {
-      pendingUnmatchedFileEntries.forEach(u => {
-        const already = tempCustomFields.some(cf =>
-          normalizeArabicComparableName(cf.label) === normalizeArabicComparableName(u.label)
-        );
-        if (!already) {
-          tempCustomFields.push({
-            id: "CF-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 900 + 100),
-            label: u.label,
-            value: u.value,
-            beforeTarget: ""
-          });
-        }
+  function confirmAddMissingHeaderPrompt(idx, shouldAdd) {
+    const list = window._pendingMissingHeaderPrompts || [];
+    const item = list[idx];
+    const rowEl = document.getElementById(`missingPromptRow_${idx}`);
+    if (shouldAdd && item) {
+      tempCustomFields.push({
+        id: "CF-" + Date.now().toString().slice(-5) + "-" + idx,
+        label: item.label,
+        value: item.value,
+        beforeTarget: ""
       });
       renderCustomFormFields();
       if (!document.getElementById("editCustomFieldsBox").classList.contains("hidden")) {
         renderEditCustomFieldsList();
       }
-      showToast("تمت إضافة العناوين المختارة إلى الاستمارة بنجاح ✅");
-    } else {
-      showToast("تم تجاهل إضافة العناوين غير الموجودة في الاستمارة");
+      showToast(`تمت إضافة فقرة (${item.label}) إلى الاستمارة الحالية ✅`);
+    } else if (item) {
+      showToast(`تم تجاهل الفقرة (${item.label}) دون إضافتها.`);
     }
-    pendingUnmatchedFileEntries = [];
-    if (promptBox) {
-      promptBox.classList.add("hidden");
-      promptBox.innerHTML = "";
+    if (rowEl) rowEl.remove();
+    const remainingRows = document.querySelectorAll("#missingHeadersPromptList .extract-prompt-row");
+    if (remainingRows.length === 0) {
+      const promptBox = document.getElementById("missingHeadersPromptBox");
+      if (promptBox) promptBox.classList.add("hidden");
     }
   }
 
-  function handleImportStaffInfoFromFile(event) {
+  async function handleExtractInfoFromFile(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
 
-    const currentName = (document.getElementById("tf_fullName").value || "").trim() ||
-      ((appData.staff.find(m => m.id === document.getElementById("teacherInfoStaffSelect").value) || {}).name || "");
+    const staffId = document.getElementById("teacherInfoStaffSelect").value;
+    const member = (appData.staff || []).find(m => m.id === staffId);
+    const currentFormName = (document.getElementById("tf_fullName").value || "").trim();
+    const targetNamesList = [
+      currentFormName,
+      member ? member.name : "",
+      member && member.infoForm ? member.infoForm.fullName : ""
+    ].filter(Boolean);
 
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const content = e.target.result;
-      let entries = [];
-      if (typeof content === "string") {
-        entries = parseTabularOrHtmlContent(content, currentName);
-      } else if (content instanceof ArrayBuffer) {
-        const fallbackText = extractReadableTextFromBinaryFallback(content);
-        entries = parseTabularOrHtmlContent(fallbackText, currentName);
+    const fileNameLower = (file.name || "").toLowerCase();
+    let pairs = [];
+
+    try {
+      if (fileNameLower.endsWith(".xlsx") || fileNameLower.endsWith(".xls") || fileNameLower.endsWith(".csv")) {
+        pairs = await extractPairsFromSpreadsheetFile(file, targetNamesList);
+      } else if (fileNameLower.endsWith(".pdf")) {
+        pairs = await extractPairsFromPdfFile(file, targetNamesList);
+      } else if (file.type && file.type.startsWith("image/")) {
+        showToast("تم اختيار الصورة من دون إرفاقها — يُفضّل ملف إكسل أو PDF أو نص لاستخراج الحقول تلقائياً.", true);
+      } else {
+        pairs = await extractPairsFromTextOrDocFile(file, targetNamesList);
       }
-      processExtractedEntriesForCurrentForm(entries);
-    };
 
-    const lowerName = (file.name || "").toLowerCase();
-    if (lowerName.endsWith(".csv") || lowerName.endsWith(".txt") || lowerName.endsWith(".html") || lowerName.endsWith(".htm")) {
-      reader.readAsText(file, "UTF-8");
-    } else {
-      reader.readAsArrayBuffer(file);
+      if (pairs.length > 0) {
+        processExtractedPairsIntoForm(pairs);
+        showToast(`تم استخراج المعلومات وملء الاستمارة لـ (${targetNamesList[0] || "المعلم"}) بنجاح ✅`);
+      } else {
+        showToast("⚠️ لم يتم العثور على سجل مطابق لاسم المعلم في الملف المختار.", true);
+      }
+    } catch (err) {
+      showToast("⚠️ تعذر قراءة محتوى الملف المختار.", true);
     }
 
-    // عدم إرفاق الملف في الاستمارة وإعادة تهيئة حقل الاختيار
+    // إعادة تعيين حقل الإدخال لضمان عدم إرفاق الملف كمسند
     event.target.value = "";
   }
 
@@ -3390,9 +3381,7 @@
     }
     const posVal = document.getElementById("tf_position").value;
     const specVal = document.getElementById("tf_specialty").value;
-    const isAdminPos = isAdministrativeLeadershipPosition(posVal);
-    const posDateVal = isAdminPos ? document.getElementById("tf_positionDate").value : "";
-
+    const showPosDate = posVal === "مدير المدرسة" || posVal === "معاون 1" || posVal === "معاون 2";
     member.position = posVal;
     member.specialty = specVal;
     member.infoForm = {
@@ -3411,7 +3400,7 @@
       jobNumber: document.getElementById("tf_jobNumber").value.trim(),
       employmentType: document.getElementById("tf_employmentType").value,
       position: posVal,
-      positionDate: posDateVal,
+      positionDate: showPosDate ? document.getElementById("tf_positionDate").value : "",
       hireDate: document.getElementById("tf_hireDate").value,
       currentSchoolStartDate: document.getElementById("tf_currentSchoolStartDate").value,
       startOrder: document.getElementById("tf_startOrder").value.trim(),
@@ -5405,23 +5394,27 @@
           const slotSubjects = getSubjectsForDailySlot(slot.grade);
 
           let subOptionsHtml = `<option value="">-- المادة --</option>`;
-          slotSubjects.forEach(subObj => {
-            const selected = cellData.subject === subObj.shortName ? " selected" : "";
-            subOptionsHtml += `<option value="${subObj.shortName}"${selected}>${subObj.shortName}</option>`;
-          });
-          if (cellData.subject && !slotSubjects.some(x => x.shortName === cellData.subject)) {
-            subOptionsHtml += `<option value="${cellData.subject}" selected>${cellData.subject}</option>`;
+          const hasCurSub = cellData.subject && slotSubjects.some(s => s.fullName === cellData.subject || s.shortName === cellData.subject);
+          if (cellData.subject && !hasCurSub) {
+            subOptionsHtml += `<option value="${cellData.subject}" selected>${getShortSubjectName(cellData.subject)}</option>`;
           }
+          slotSubjects.forEach(s => {
+            const isSel = cellData.subject === s.fullName || cellData.subject === s.shortName;
+            subOptionsHtml += `<option value="${s.fullName}"${isSel ? " selected" : ""}>${s.shortName}</option>`;
+          });
 
           let teacherOptionsHtml = `<option value="">-- المعلم --</option>`;
+          if (cellData.teacherId && !teacherInfo.mapById[cellData.teacherId]) {
+            teacherOptionsHtml += `<option value="${cellData.teacherId}" selected>${cellData.teacherId}</option>`;
+          }
           teacherInfo.items.forEach(tItem => {
-            const shortLabel = teacherInfo.mapById[tItem.id];
-            const selected = cellData.teacherId === tItem.id ? " selected" : "";
-            teacherOptionsHtml += `<option value="${tItem.id}"${selected}>${shortLabel}</option>`;
+            const shortLabel = teacherInfo.mapById[tItem.id] || tItem.firstName;
+            const isSel = cellData.teacherId === tItem.id;
+            teacherOptionsHtml += `<option value="${tItem.id}"${isSel ? " selected" : ""}>${shortLabel}</option>`;
           });
 
           const isConflict = conflictCells.has(`${day}__${lessonNum}__${slot.key}`);
-          const conflictCls = isConflict ? " conflict-cell" : "";
+          const conflictCls = isConflict ? "conflict-cell" : "";
 
           html += `
             <td>
@@ -5430,10 +5423,10 @@
               </select>
             </td>
             <td>
-              <select class="daily-cell-select teacher-select ${lockedCls}${conflictCls}" ${disabledAttr} onchange="updateDailyScheduleCell('${day}', ${lessonNum}, '${slot.key}', 'teacherId', this.value)">
+              <select class="daily-cell-select teacher-select ${conflictCls} ${lockedCls}" ${disabledAttr} onchange="updateDailyScheduleCell('${day}', ${lessonNum}, '${slot.key}', 'teacherId', this.value)">
                 ${teacherOptionsHtml}
               </select>
-              ${isConflict ? `<span class="conflict-flag">تضارب</span>` : ""}
+              ${isConflict ? `<span class="conflict-flag">تضارب!</span>` : ""}
             </td>
           `;
         });
@@ -5446,63 +5439,15 @@
     wrap.innerHTML = html;
   }
 
-  function updateDailyScheduleCell(day, lessonNum, slotKey, field, value) {
+  function updateDailyScheduleCell(day, lessonNum, slotKey, prop, val) {
     if (!appData.dailySchedule) appData.dailySchedule = createEmptyDailyScheduleState();
     if (!appData.dailySchedule[day]) appData.dailySchedule[day] = {};
     if (!appData.dailySchedule[day][lessonNum]) appData.dailySchedule[day][lessonNum] = {};
     if (!appData.dailySchedule[day][lessonNum][slotKey]) {
       appData.dailySchedule[day][lessonNum][slotKey] = { subject: "", teacherId: "" };
     }
-    appData.dailySchedule[day][lessonNum][slotKey][field] = value;
-
-    const { conflictCells, messages } = analyzeDailyScheduleConflicts();
-    if (field === "teacherId" && value && conflictCells.has(`${day}__${lessonNum}__${slotKey}`)) {
-      showToast("⚠️ تنبيه: يوجد تضارب للمعلم في نفس اليوم والدرس على صف آخر!", true);
-    }
-
-    const banner = document.getElementById("dailyConflictBanner");
-    if (banner) {
-      if (messages.length > 0) {
-        banner.classList.remove("hidden");
-        banner.innerHTML = messages.map(m => `<div>⚠️ ${m}</div>`).join("");
-      } else {
-        banner.classList.add("hidden");
-        banner.innerHTML = "";
-      }
-    }
-
-    DAILY_SCHEDULE_LESSONS.forEach(lNum => {
-      DAILY_CLASS_SLOTS.forEach(sl => {
-        const hasConf = conflictCells.has(`${day}__${lNum}__${sl.key}`);
-        const rowSelector = `#dailyScheduleExcelTable tbody tr`;
-        const rows = Array.from(document.querySelectorAll(rowSelector));
-        const dayIndex = DAILY_SCHEDULE_DAYS.indexOf(day);
-        const lessonIndex = DAILY_SCHEDULE_LESSONS.indexOf(lNum);
-        const targetRow = rows[dayIndex * 6 + lessonIndex];
-        if (targetRow) {
-          const slotIndex = DAILY_CLASS_SLOTS.findIndex(x => x.key === sl.key);
-          const teacherTd = targetRow.children[2 + slotIndex * 2 + 1];
-          if (teacherTd) {
-            const selEl = teacherTd.querySelector("select");
-            let flagEl = teacherTd.querySelector(".conflict-flag");
-            if (selEl) {
-              if (hasConf) selEl.classList.add("conflict-cell");
-              else selEl.classList.remove("conflict-cell");
-            }
-            if (hasConf) {
-              if (!flagEl) {
-                flagEl = document.createElement("span");
-                flagEl.className = "conflict-flag";
-                flagEl.textContent = "تضارب";
-                teacherTd.appendChild(flagEl);
-              }
-            } else if (flagEl) {
-              flagEl.remove();
-            }
-          }
-        }
-      });
-    });
+    appData.dailySchedule[day][lessonNum][slotKey][prop] = val;
+    renderDailyScheduleTable();
   }
 
   function saveDailySchedule() {
@@ -5510,7 +5455,7 @@
     persistData();
     const { messages } = analyzeDailyScheduleConflicts();
     if (messages.length > 0) {
-      showToast("⚠️ تم حفظ الجدول ولكن يوجد تضارب في أسماء المعلمين، راجع التنبيه أعلاه.", true);
+      showToast("⚠️ تم حفظ الجدول ولكن يوجد تضارب في توزيع المعلمين (مظلل بالأحمر)!", true);
     } else {
       showToast("تم حفظ جدول الدروس اليومية بنجاح ✅");
     }
@@ -5519,7 +5464,7 @@
   function toggleDailyScheduleEditMode() {
     isDailyScheduleEditing = !isDailyScheduleEditing;
     renderDailyScheduleTable();
-    showToast(isDailyScheduleEditing ? "تم فتح وضع تعديل الجدول ✅" : "تم قفل الجدول ومنع التعديل العرضي 🔒");
+    showToast(isDailyScheduleEditing ? "تم تفعيل وضع تعديل الجدول ✏️" : "تم قفل الجدول وحماية الخلايا 🔒");
   }
 
   function clearDailySchedule() {
@@ -5527,70 +5472,58 @@
     appData.dailySchedule = createEmptyDailyScheduleState();
     persistData();
     renderDailyScheduleTable();
-    showToast("تم مسح جدول الدروس اليومية ✅");
-  }
-
-  function buildDailyScheduleExportHtmlTable(forWord = false) {
-    const teacherInfo = buildTeacherShortNamesMap(appData.staff);
-    const titleText = "ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ٢٠٢٦ - ٢٠٢٧";
-
-    let html = `<table border="1" style="border-collapse:collapse; width:100%; text-align:center; font-family:Tahoma,Arial,sans-serif; font-size:11px;">`;
-    html += `<tr><td colspan="${2 + DAILY_CLASS_SLOTS.length * 2}" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:14px; padding:8px;">${titleText}</td></tr>`;
-
-    html += `<tr style="background:#d4e6f1; color:#154360; font-weight:bold;">`;
-    html += `<th rowspan="2" style="width:28px;">اليوم</th>`;
-    html += `<th rowspan="2" style="width:28px;">الدرس</th>`;
-    DAILY_CLASS_SLOTS.forEach(slot => {
-      html += `<th colspan="2">${slot.label}</th>`;
-    });
-    html += `</tr><tr style="background:#eaf2f8; color:#1a5276; font-weight:bold;">`;
-    DAILY_CLASS_SLOTS.forEach(() => {
-      html += `<th>المادة</th><th>المعلم</th>`;
-    });
-    html += `</tr>`;
-
-    DAILY_SCHEDULE_DAYS.forEach(day => {
-      DAILY_SCHEDULE_LESSONS.forEach((lessonNum, idx) => {
-        html += `<tr>`;
-        if (idx === 0) {
-          html += `<td rowspan="6" style="background:#eef5fb; font-weight:bold; color:#1a5276;">${day}</td>`;
-        }
-        html += `<td style="background:#f8fafc; font-weight:bold;">${toArabicDigits(lessonNum)}</td>`;
-
-        DAILY_CLASS_SLOTS.forEach(slot => {
-          const cellData = (appData.dailySchedule[day] && appData.dailySchedule[day][lessonNum] && appData.dailySchedule[day][lessonNum][slot.key]) || { subject: "", teacherId: "" };
-          const subText = cellData.subject || "";
-          const tText = cellData.teacherId ? (teacherInfo.mapById[cellData.teacherId] || "") : "";
-          html += `<td>${subText}</td><td>${tText}</td>`;
-        });
-
-        html += `</tr>`;
-      });
-    });
-
-    html += `</table>`;
-
-    if (forWord) {
-      return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="UTF-8" />
-        <style>@page { size: A4 landscape; margin: 10mm; } body { direction: rtl; font-family: Tahoma, Arial, sans-serif; }</style>
-        </head><body dir="rtl">${html}</body></html>`;
-    }
-
-    return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-      <head><meta charset="UTF-8" /></head><body dir="rtl">${html}</body></html>`;
+    showToast("تم مسح جدول الدروس اليومية بالكامل ✅");
   }
 
   function exportDailySchedulePdf() {
     renderDailyScheduleTable();
-    document.title = sanitizePdfFileName("جدول_الدروس_اليومية_مدرسة_الحدباء");
+    document.title = sanitizePdfFileName("جدول_الدروس_اليومية");
     document.body.classList.add("printing-daily-schedule");
     window.print();
   }
 
   function exportDailyScheduleExcel() {
-    const content = buildDailyScheduleExportHtmlTable(false);
-    const blob = new Blob(["\ufeff" + content], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    if (!appData.dailySchedule) appData.dailySchedule = createEmptyDailyScheduleState();
+    const teacherInfo = buildTeacherShortNamesMap(appData.staff);
+    const titleText = `ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ${toArabicDigits(appData.settings.academicYear || "2026 - 2027")}`;
+
+    let htmlTable = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body dir="rtl">
+        <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma,Arial,sans-serif;">
+          <tr><td colspan="20" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:15px;">${titleText}</td></tr>
+          <tr style="background:#d4e6f1; font-weight:bold;">
+            <td rowspan="2">اليوم</td>
+            <td rowspan="2">الدرس</td>
+    `;
+    DAILY_CLASS_SLOTS.forEach(slot => {
+      htmlTable += `<td colspan="2">${slot.label}</td>`;
+    });
+    htmlTable += `</tr><tr style="background:#eaf2f8; font-weight:bold;">`;
+    DAILY_CLASS_SLOTS.forEach(() => {
+      htmlTable += `<td>المادة</td><td>المعلم</td>`;
+    });
+    htmlTable += `</tr>`;
+
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      DAILY_SCHEDULE_LESSONS.forEach((lessonNum, idx) => {
+        htmlTable += `<tr>`;
+        if (idx === 0) {
+          htmlTable += `<td rowspan="6" style="background:#eef5fb; font-weight:bold;">${day}</td>`;
+        }
+        htmlTable += `<td style="font-weight:bold;">${toArabicDigits(lessonNum)}</td>`;
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          const cell = (appData.dailySchedule[day] && appData.dailySchedule[day][lessonNum] && appData.dailySchedule[day][lessonNum][slot.key]) || { subject: "", teacherId: "" };
+          const subShort = getShortSubjectName(cell.subject || "");
+          const tName = cell.teacherId ? (teacherInfo.mapById[cell.teacherId] || cell.teacherId) : "";
+          htmlTable += `<td>${subShort}</td><td>${tName}</td>`;
+        });
+        htmlTable += `</tr>`;
+      });
+    });
+
+    htmlTable += `</table></body></html>`;
+    const blob = new Blob(["\ufeff" + htmlTable], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -5601,8 +5534,58 @@
   }
 
   function exportDailyScheduleWord() {
-    const content = buildDailyScheduleExportHtmlTable(true);
-    const blob = new Blob(["\ufeff" + content], { type: "application/msword;charset=utf-8;" });
+    if (!appData.dailySchedule) appData.dailySchedule = createEmptyDailyScheduleState();
+    const teacherInfo = buildTeacherShortNamesMap(appData.staff);
+    const titleText = `ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ${toArabicDigits(appData.settings.academicYear || "2026 - 2027")}`;
+
+    let docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8" />
+        <style>
+          @page { size: A4 landscape; margin: 0.6cm; }
+          body { direction: rtl; font-family: Tahoma, Arial, sans-serif; font-size: 9pt; }
+          h3 { text-align: center; color: #1a5276; margin: 0 0 8px 0; }
+          table { width: 100%; border-collapse: collapse; text-align: center; }
+          th, td { border: 1px solid #666; padding: 3px 2px; }
+          th { background: #d4e6f1; color: #1a5276; }
+        </style>
+      </head>
+      <body>
+        <h3>${titleText}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">اليوم</th>
+              <th rowspan="2">الدرس</th>
+    `;
+    DAILY_CLASS_SLOTS.forEach(slot => {
+      docHtml += `<th colspan="2">${slot.label}</th>`;
+    });
+    docHtml += `</tr><tr>`;
+    DAILY_CLASS_SLOTS.forEach(() => {
+      docHtml += `<th>المادة</th><th>المعلم</th>`;
+    });
+    docHtml += `</tr></thead><tbody>`;
+
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      DAILY_SCHEDULE_LESSONS.forEach((lessonNum, idx) => {
+        docHtml += `<tr>`;
+        if (idx === 0) {
+          docHtml += `<td rowspan="6" style="background:#eef5fb; font-weight:bold;">${day}</td>`;
+        }
+        docHtml += `<td style="font-weight:bold;">${toArabicDigits(lessonNum)}</td>`;
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          const cell = (appData.dailySchedule[day] && appData.dailySchedule[day][lessonNum] && appData.dailySchedule[day][lessonNum][slot.key]) || { subject: "", teacherId: "" };
+          const subShort = getShortSubjectName(cell.subject || "");
+          const tName = cell.teacherId ? (teacherInfo.mapById[cell.teacherId] || cell.teacherId) : "";
+          docHtml += `<td>${subShort}</td><td>${tName}</td>`;
+        });
+        docHtml += `</tr>`;
+      });
+    });
+
+    docHtml += `</tbody></table></body></html>`;
+    const blob = new Blob(["\ufeff" + docHtml], { type: "application/msword;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -5613,14 +5596,14 @@
   }
 
   function exportBackup() {
-    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `نتائج_المدرسة_${new Date().toISOString().slice(0,10)}.json`;
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", `نسخة_احتياطية_نتائج_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
-    showToast("تم تصدير النسخة الاحتياطية ✅");
+    a.remove();
+    showToast("تم تصدير النسخة الاحتياطية بنجاح ✅");
   }
 
   function importBackup(event) {
@@ -5629,45 +5612,26 @@
     const reader = new FileReader();
     reader.onload = function(e) {
       try {
-        const imported = sanitizeIncomingData(JSON.parse(e.target.result));
-        if (!imported) {
-          alert("ملف النسخة الاحتياطية غير مطابق لهيكل النظام.");
+        const imported = JSON.parse(e.target.result);
+        const valid = sanitizeIncomingData(imported);
+        if (!valid) {
+          alert("ملف النسخة الاحتياطية غير صالح أو ناقص.");
           return;
         }
-        appData = imported;
+        appData = valid;
         persistData();
-        renderSettingsUI();
-        populateClassSelects();
-        renderStudentsList();
-        renderStaffManagementUI();
-        if (!document.getElementById("dailyScheduleTab").classList.contains("hidden")) {
-          renderDailyScheduleTable();
-        }
+        applyWorkspaceState();
         showToast("تم استيراد النسخة الاحتياطية بنجاح ✅");
       } catch (err) {
-        alert("تعذر قراءة ملف النسخة الاحتياطية.");
+        alert("تعذر قراءة ملف JSON.");
       }
     };
     reader.readAsText(file);
   }
 
   (function init() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const queryStudentId = urlParams.get("id");
-
-    initFirebaseCloudSync();
-
-    if (queryStudentId) {
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("teacherWorkspace").classList.add("hidden");
-      document.getElementById("teacherNav").classList.add("hidden");
-      document.getElementById("protectedWorkspace").classList.remove("hidden");
-      renderSettingsUI();
-      renderParentCard(queryStudentId, true);
-      return;
-    }
-
     applyWorkspaceState();
+    initFirebaseCloudSync();
   })();
 </script>
 </body>

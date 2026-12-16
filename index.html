@@ -726,6 +726,74 @@
       text-decoration: none;
     }
 
+    /* إضافات الاستمارة المخصصة وجدول الكادر حسب عناوين الحقول */
+    .custom-fields-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #94a3b8;
+    }
+    .custom-section-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .custom-edit-item {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      align-items: end;
+      background: #ffffff;
+      border: 1px solid #dce1e7;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .excel-header-builder-card {
+      border: 2px solid var(--accent);
+      background: #ffffff;
+    }
+    .excel-columns-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .excel-col-box {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 8px;
+      min-width: 175px;
+      max-width: 230px;
+      flex: 1 1 175px;
+    }
+    .excel-col-box .col-idx-badge {
+      display: inline-block;
+      background: #eaf2f8;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 1px 7px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+    }
+    .excel-col-box input {
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .custom-staff-preview-table th {
+      background: #1e8449;
+      color: #ffffff;
+    }
+
     .qr-box {
       text-align: center;
       margin-top: 14px;
@@ -746,6 +814,11 @@
         padding: 5px 7px !important;
         font-size: 12px !important;
       }
+
+      body.printing-custom-staff-report .container > *:not(#protectedWorkspace) { display: none !important; }
+      body.printing-custom-staff-report #protectedWorkspace > *:not(#staffTab) { display: none !important; }
+      body.printing-custom-staff-report #staffTab > *:not(#customStaffReportCard) { display: none !important; }
+      body.printing-custom-staff-report #customStaffReportCard { border: none !important; box-shadow: none !important; padding: 0 !important; }
 
       body.printing-teacher-portal .container > *:not(#teacherWorkspace) { display: none !important; }
       body.printing-teacher-portal #teacherWorkspace { margin: 0 !important; padding: 0 !important; }
@@ -1061,7 +1134,10 @@
       <div class="card no-print">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #eaf2f8; padding-bottom:8px; margin-bottom:14px;">
           <h2 id="staffFormTitle" style="margin:0; border:none; padding:0;">كادر المدرسة — إضافة معلم وتحديد مواده وصفوفه</h2>
-          <button type="button" class="btn btn-primary btn-sm" onclick="toggleTeacherInfoForm()">📋 معلومات المعلم (استمارة + مستمسكات)</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-success btn-sm" onclick="toggleCustomStaffReportBuilder()">📊📄 إنشاء إكسل أو PDF بمعلومات الكادر</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleTeacherInfoForm()">📋 معلومات المعلم (استمارة + مستمسكات)</button>
+          </div>
         </div>
 
         <div class="grid">
@@ -1121,6 +1197,38 @@
         </div>
       </div>
 
+      <!-- منشئ جدول الكادر المخصص حسب عناوين الحقول (إكسل / PDF) -->
+      <div id="customStaffReportCard" class="card excel-header-builder-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;" class="no-print">
+          <h2 style="margin:0; border:none;">📊📄 إنشاء إكسل أو PDF بمعلومات الكادر حسب عناوين الحقول</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-success btn-sm" onclick="exportCustomStaffReportExcel()">📊 تصدير إكسل</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="exportCustomStaffReportPdf()">📄 تصدير PDF</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeCustomStaffReportBuilder()">✖ إغلاق</button>
+          </div>
+        </div>
+
+        <p style="font-size:13px; color:var(--muted); margin:6px 0 8px;" class="no-print">
+          أدخل عناوين الحقول المطلوبة في الخانات أدناه (مثل: <strong>الاسم الرباعي واللقب، التولد، الاختصاص، التحصيل الدراسي، رقم الهاتف</strong> أو أي فقرة إضافية) ليتم جلب بيانات الكادر تلقائياً — مع البدء دائماً بـ <strong>مدير المدرسة</strong> ثم <strong>معاون ١</strong> ثم <strong>معاون ٢</strong> ثم الكادر.
+        </p>
+
+        <div class="actions-row no-print" style="margin-top:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addCustomReportColumn()">➕ إضافة عمود عنوان</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetCustomReportColumns()">↺ إعادة تعيين الأعمدة</button>
+        </div>
+
+        <div id="customReportColumnsStrip" class="excel-columns-strip no-print"></div>
+
+        <div id="customStaffPrintableArea" style="margin-top:14px;">
+          <div class="teacher-official-header">
+            <h3 id="customReportSchoolHeader">مدرسة الحدباء الابتدائية المختلطة</h3>
+            <p id="customReportSubHeader">جدول معلومات الكادر التدريسي والإداري — العام الدراسي ٢٠٢٦ - ٢٠٢٧</p>
+          </div>
+          <div class="table-wrap" id="customStaffPreviewTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- استمارة معلومات المعلم والمستمسكات الثبوتية -->
       <div id="teacherInfoFormCard" class="card teacher-form-modal-card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;" class="no-print">
           <h2 style="margin:0; border:none;">📋 استمارة معلومات المعلم والمستمسكات الثبوتية</h2>
@@ -1143,12 +1251,12 @@
             <p>استمارة المعلومات الشخصية والوظيفية للكادر التدريسي</p>
           </div>
 
-          <div class="grid">
-            <div>
+          <div class="grid" id="teacherStandardFieldsGrid">
+            <div data-field-key="fullName">
               <label>الاسم الرباعي واللقب</label>
               <input type="text" id="tf_fullName" placeholder="الاسم الرباعي واللقب" />
             </div>
-            <div>
+            <div data-field-key="gender">
               <label>الجنس</label>
               <select id="tf_gender">
                 <option value="">-- اختر --</option>
@@ -1156,39 +1264,39 @@
                 <option value="أنثى">أنثى</option>
               </select>
             </div>
-            <div>
+            <div data-field-key="birthDate">
               <label>التولد (اضغط لفتح التقويم)</label>
               <input type="date" id="tf_birthDate" onclick="this.showPicker && this.showPicker()" />
             </div>
-            <div>
+            <div data-field-key="motherName">
               <label>اسم الأم الثلاثي</label>
               <input type="text" id="tf_motherName" placeholder="اسم الأم الثلاثي" />
             </div>
-            <div>
+            <div data-field-key="wifeName">
               <label>اسم الزوجة الثلاثي</label>
               <input type="text" id="tf_wifeName" placeholder="اسم الزوجة الثلاثي" />
             </div>
-            <div>
+            <div data-field-key="childrenCount">
               <label>عدد الأبناء</label>
               <input type="text" inputmode="numeric" id="tf_childrenCount" placeholder="٠" oninput="enforceArabicInput(this)" />
             </div>
-            <div>
+            <div data-field-key="nationalId">
               <label>رقم البطاقة الوطنية</label>
               <input type="text" id="tf_nationalId" placeholder="رقم البطاقة الوطنية الموحدة" />
             </div>
-            <div>
+            <div data-field-key="rationCard">
               <label>رقم البطاقة التموينية</label>
               <input type="text" id="tf_rationCard" placeholder="رقم البطاقة التموينية" />
             </div>
-            <div>
+            <div data-field-key="gradYear">
               <label>سنة التخرج</label>
               <input type="text" id="tf_gradYear" placeholder="مثال: ٢٠١٦ - ٢٠١٧" />
             </div>
-            <div>
+            <div data-field-key="education">
               <label>التحصيل الدراسي</label>
               <input type="text" id="tf_education" placeholder="بكالوريوس / دبلوم / ماجستير..." />
             </div>
-            <div>
+            <div data-field-key="specialty">
               <label>الاختصاص</label>
               <select id="tf_specialty">
                 <option value="">-- اختر الاختصاص --</option>
@@ -1206,15 +1314,15 @@
                 <option value="صفوف أولية">صفوف أولية</option>
               </select>
             </div>
-            <div>
+            <div data-field-key="jobTitle">
               <label>العنوان الوظيفي</label>
               <input type="text" id="tf_jobTitle" placeholder="معلم / معلم جامعي..." />
             </div>
-            <div>
+            <div data-field-key="jobNumber">
               <label>الرقم الوظيفي</label>
               <input type="text" id="tf_jobNumber" placeholder="الرقم الوظيفي" />
             </div>
-            <div>
+            <div data-field-key="employmentType">
               <label>ملاك / عقد</label>
               <select id="tf_employmentType">
                 <option value="">-- اختر --</option>
@@ -1222,7 +1330,7 @@
                 <option value="عقد">عقد</option>
               </select>
             </div>
-            <div>
+            <div data-field-key="position">
               <label>المنصب</label>
               <select id="tf_position">
                 <option value="">-- اختر المنصب --</option>
@@ -1233,50 +1341,102 @@
                 <option value="معلم جامعي">معلم جامعي</option>
               </select>
             </div>
-            <div>
+            <div data-field-key="positionDate">
               <label>تاريخ تولي المنصب (اضغط لفتح التقويم)</label>
               <input type="date" id="tf_positionDate" onclick="this.showPicker && this.showPicker()" />
             </div>
-            <div>
+            <div data-field-key="hireDate">
               <label>تاريخ التعيين (اضغط لفتح التقويم)</label>
               <input type="date" id="tf_hireDate" onclick="this.showPicker && this.showPicker()" />
             </div>
-            <div>
+            <div data-field-key="currentSchoolStartDate">
               <label>تاريخ المباشرة في المدرسة الحالية (اضغط لفتح التقويم)</label>
               <input type="date" id="tf_currentSchoolStartDate" onclick="this.showPicker && this.showPicker()" />
             </div>
-            <div>
+            <div data-field-key="startOrder">
               <label>الأمر الإداري للمباشرة</label>
               <input type="text" id="tf_startOrder" placeholder="رقم وتاريخ الأمر الإداري للمباشرة" />
             </div>
-            <div>
+            <div data-field-key="firstHireOrder">
               <label>الأمر الإداري لأول تعيين</label>
               <input type="text" id="tf_firstHireOrder" placeholder="رقم وتاريخ الأمر الإداري لأول تعيين" />
             </div>
-            <div>
+            <div data-field-key="phone">
               <label>رقم الهاتف</label>
               <input type="tel" id="tf_phone" placeholder="07..." />
             </div>
-            <div>
+            <div data-field-key="residence">
               <label>السكن</label>
               <input type="text" id="tf_residence" placeholder="المحافظة / القضاء" />
             </div>
-            <div>
+            <div data-field-key="address">
               <label>العنوان</label>
               <input type="text" id="tf_address" placeholder="العنوان التفصيلي" />
             </div>
-            <div>
+            <div data-field-key="neighborhood">
               <label>الحي</label>
               <input type="text" id="tf_neighborhood" placeholder="اسم الحي" />
             </div>
-            <div>
+            <div data-field-key="alley">
               <label>الزقاق</label>
               <input type="text" id="tf_alley" placeholder="رقم الزقاق" />
             </div>
-            <div>
+            <div data-field-key="mahalla">
               <label>المحلة</label>
               <input type="text" id="tf_mahalla" placeholder="رقم أو اسم المحلة" />
             </div>
+          </div>
+
+          <!-- قسم الفقرات المضافة وتعديلها داخل الاستمارة -->
+          <div class="custom-fields-box" id="customFormSectionsContainer">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;" class="no-print">
+              <strong style="color:var(--primary); font-size:14px;">الفقرات الإضافية في الاستمارة:</strong>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-success btn-sm" onclick="toggleAddCustomFieldBox()">➕ إضافة فقرات أخرى</button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="toggleEditCustomFieldsBox()">✏️ تعديل الاستمارة</button>
+              </div>
+            </div>
+
+            <!-- صندوق إضافة فقرة جديدة وتحديد مكانها -->
+            <div id="addCustomFieldBox" class="custom-section-panel hidden no-print">
+              <div class="grid">
+                <div>
+                  <label>عنوان الفقرة الجديدة</label>
+                  <input type="text" id="newCustomFieldLabelInput" placeholder="مثال: اللقب العلمي أو الدورات التدريبية" />
+                </div>
+                <div>
+                  <label>قيمة الفقرة لهذا المعلم</label>
+                  <input type="text" id="newCustomFieldValueInput" placeholder="أدخل المعلومة..." />
+                </div>
+                <div>
+                  <label>مكان الفقرة في الاستمارة</label>
+                  <select id="newCustomFieldPlacementSelect">
+                    <option value="END">في نهاية الاستمارة</option>
+                    <option value="BEFORE">إدراج قبل فقرة محددة...</option>
+                  </select>
+                </div>
+                <div id="customFieldTargetWrapper" class="hidden">
+                  <label>اختر الفقرة المراد الإدراج قبلها</label>
+                  <select id="newCustomFieldBeforeSelect"></select>
+                </div>
+              </div>
+              <div class="actions-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addCustomFieldToForm()">✅ تأكيد إضافة الفقرة</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddCustomFieldBox(false)">إلغاء</button>
+              </div>
+            </div>
+
+            <!-- صندوق تعديل الفقرات المضافة -->
+            <div id="editCustomFieldsBox" class="custom-section-panel hidden no-print">
+              <strong style="font-size:13px; color:#9a7d0a; display:block; margin-bottom:8px;">تعديل الفقرات المضافة (تغيير العنوان أو القيمة أو حذف فقرة):</strong>
+              <div id="editCustomFieldsList"></div>
+              <div class="actions-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleEditCustomFieldsBox(false)">إغلاق التعديل</button>
+              </div>
+            </div>
+
+            <!-- عرض الفقرات المضافة في الاستمارة والطباعة -->
+            <div class="grid" id="customFormFieldsDisplayGrid" style="margin-top:10px;"></div>
           </div>
 
           <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1;">
@@ -1455,7 +1615,7 @@
   };
   const CLOUD_DB_PATH = "alhadbaa_school_results_v2_data";
 
-  const CURRENT_APP_VERSION = "v1.9";
+  const CURRENT_APP_VERSION = "v1.10";
   const LINK_VERSION_DB_PATH = "alhadbaa_school_active_version";
 
   const INITIAL_PAGE_TITLE = document.title;
@@ -1868,6 +2028,7 @@
       const normPos = normalizeStaffPositionValue(rawPos);
       const nextInfo = Object.assign({}, m.infoForm || {});
       if (nextInfo.position) nextInfo.position = normalizeStaffPositionValue(nextInfo.position);
+      nextInfo.customFields = Array.isArray(nextInfo.customFields) ? nextInfo.customFields : [];
       return {
         ...m,
         position: normPos,
@@ -1995,6 +2156,9 @@
       populateClassSelects();
       renderStudentsList();
       renderStaffTable();
+      if (!document.getElementById("customStaffReportCard").classList.contains("hidden")) {
+        renderCustomStaffReportPreview();
+      }
       if (!document.getElementById("dailyScheduleTab").classList.contains("hidden")) {
         renderDailyScheduleTable();
       }
@@ -2104,6 +2268,7 @@
     document.title = INITIAL_PAGE_TITLE;
     activePdfStudentName = "";
     document.body.classList.remove("printing-teacher-form");
+    document.body.classList.remove("printing-custom-staff-report");
     document.body.classList.remove("printing-teacher-portal");
     document.body.classList.remove("printing-daily-schedule");
   });
@@ -2378,7 +2543,7 @@
         specialty,
         subjects,
         classIds,
-        infoForm: { fullName: name, position, specialty }
+        infoForm: { fullName: name, position, specialty, customFields: [] }
       });
       showToast("تمت إضافة عضو الكادر بنجاح ✅");
     }
@@ -2389,6 +2554,9 @@
     populateTeacherInfoSelect();
     populateAdvisorSelectOptions();
     renderClassesTable();
+    if (!document.getElementById("customStaffReportCard").classList.contains("hidden")) {
+      renderCustomStaffReportPreview();
+    }
   }
 
   function editStaffMember(staffId) {
@@ -2427,6 +2595,9 @@
     populateTeacherInfoSelect();
     populateAdvisorSelectOptions();
     renderClassesTable();
+    if (!document.getElementById("customStaffReportCard").classList.contains("hidden")) {
+      renderCustomStaffReportPreview();
+    }
     showToast("تم حذف المعلم من الكادر ✅");
   }
 
@@ -2474,7 +2645,38 @@
     populateTeacherInfoSelect();
   }
 
+  /* ==================== استمارة معلومات المعلم + الفقرات المضافة وتعديلها ==================== */
   let tempTeacherDocs = [];
+  let tempCustomFields = [];
+
+  const STANDARD_FORM_FIELD_LABELS = {
+    fullName: "الاسم الرباعي واللقب",
+    gender: "الجنس",
+    birthDate: "التولد",
+    motherName: "اسم الأم الثلاثي",
+    wifeName: "اسم الزوجة الثلاثي",
+    childrenCount: "عدد الأبناء",
+    nationalId: "رقم البطاقة الوطنية",
+    rationCard: "رقم البطاقة التموينية",
+    gradYear: "سنة التخرج",
+    education: "التحصيل الدراسي",
+    specialty: "الاختصاص",
+    jobTitle: "العنوان الوظيفي",
+    jobNumber: "الرقم الوظيفي",
+    employmentType: "ملاك / عقد",
+    position: "المنصب",
+    positionDate: "تاريخ تولي المنصب",
+    hireDate: "تاريخ التعيين",
+    currentSchoolStartDate: "تاريخ المباشرة في المدرسة الحالية",
+    startOrder: "الأمر الإداري للمباشرة",
+    firstHireOrder: "الأمر الإداري لأول تعيين",
+    phone: "رقم الهاتف",
+    residence: "السكن",
+    address: "العنوان",
+    neighborhood: "الحي",
+    alley: "الزقاق",
+    mahalla: "المحلة"
+  };
 
   function populateTeacherInfoSelect() {
     const sel = document.getElementById("teacherInfoStaffSelect");
@@ -2552,6 +2754,193 @@
 
     tempTeacherDocs = Array.isArray(info.documents) ? JSON.parse(JSON.stringify(info.documents)) : [];
     renderTeacherAttachedDocs();
+
+    tempCustomFields = Array.isArray(info.customFields) ? JSON.parse(JSON.stringify(info.customFields)) : [];
+    renderCustomFormFields();
+  }
+
+  function toggleAddCustomFieldBox(forceState = null) {
+    const box = document.getElementById("addCustomFieldBox");
+    const editBox = document.getElementById("editCustomFieldsBox");
+    if (!box) return;
+    const shouldOpen = forceState !== null ? forceState : box.classList.contains("hidden");
+    if (shouldOpen) {
+      if (editBox) editBox.classList.add("hidden");
+      box.classList.remove("hidden");
+      populateCustomFieldPlacementTargets();
+      document.getElementById("newCustomFieldLabelInput").focus();
+    } else {
+      box.classList.add("hidden");
+    }
+  }
+
+  function populateCustomFieldPlacementTargets() {
+    const placementSel = document.getElementById("newCustomFieldPlacementSelect");
+    const targetWrap = document.getElementById("customFieldTargetWrapper");
+    const beforeSel = document.getElementById("newCustomFieldBeforeSelect");
+    if (!placementSel || !targetWrap || !beforeSel) return;
+
+    if (placementSel.value === "BEFORE") {
+      targetWrap.classList.remove("hidden");
+    } else {
+      targetWrap.classList.add("hidden");
+    }
+
+    beforeSel.innerHTML = "";
+    Object.keys(STANDARD_FORM_FIELD_LABELS).forEach(key => {
+      beforeSel.innerHTML += `<option value="std:${key}">${STANDARD_FORM_FIELD_LABELS[key]}</option>`;
+    });
+    tempCustomFields.forEach((cf, idx) => {
+      beforeSel.innerHTML += `<option value="ext:${idx}">${cf.label}</option>`;
+    });
+  }
+
+  document.addEventListener("change", function(ev) {
+    if (ev.target && ev.target.id === "newCustomFieldPlacementSelect") {
+      populateCustomFieldPlacementTargets();
+    }
+  });
+
+  function addCustomFieldToForm() {
+    const label = (document.getElementById("newCustomFieldLabelInput").value || "").trim();
+    const val = (document.getElementById("newCustomFieldValueInput").value || "").trim();
+    const placement = document.getElementById("newCustomFieldPlacementSelect").value;
+    const beforeTarget = document.getElementById("newCustomFieldBeforeSelect").value;
+
+    if (!label) {
+      alert("يرجى كتابة عنوان الفقرة الجديدة.");
+      return;
+    }
+
+    const newItem = {
+      id: "CF-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 90 + 10),
+      label,
+      value: toArabicDigits(val),
+      beforeTarget: placement === "BEFORE" ? beforeTarget : ""
+    };
+
+    tempCustomFields.push(newItem);
+    document.getElementById("newCustomFieldLabelInput").value = "";
+    document.getElementById("newCustomFieldValueInput").value = "";
+    toggleAddCustomFieldBox(false);
+    renderCustomFormFields();
+    if (!document.getElementById("editCustomFieldsBox").classList.contains("hidden")) {
+      renderEditCustomFieldsList();
+    }
+    showToast(`تمت إضافة فقرة (${label}) في الاستمارة ✅`);
+  }
+
+  function renderCustomFormFields() {
+    const grid = document.getElementById("customFormFieldsDisplayGrid");
+    if (!grid) return;
+
+    // إعادة الحقول القياسية إلى مكانها الأصلي أولاً ثم تطبيق الإدراج قبل فقرة محددة إن وجد
+    const stdGrid = document.getElementById("teacherStandardFieldsGrid");
+    if (stdGrid) {
+      Array.from(stdGrid.querySelectorAll('[data-field-key]')).forEach(el => {
+        stdGrid.appendChild(el);
+      });
+      tempCustomFields.forEach(cf => {
+        if (cf.beforeTarget && cf.beforeTarget.startsWith("std:")) {
+          const targetKey = cf.beforeTarget.slice(4);
+          const targetEl = stdGrid.querySelector(`[data-field-key="${targetKey}"]`);
+          if (targetEl) {
+            let injectedEl = stdGrid.querySelector(`[data-injected-cf="${cf.id}"]`);
+            if (!injectedEl) {
+              injectedEl = document.createElement("div");
+              injectedEl.setAttribute("data-injected-cf", cf.id);
+            }
+            injectedEl.innerHTML = `
+              <label>${cf.label}</label>
+              <input type="text" value="${cf.value || ""}" placeholder="أدخل ${cf.label}..." oninput="updateInlineCustomFieldValue('${cf.id}', this.value)" />
+            `;
+            stdGrid.insertBefore(injectedEl, targetEl);
+          }
+        } else {
+          const prevInj = stdGrid.querySelector(`[data-injected-cf="${cf.id}"]`);
+          if (prevInj) prevInj.remove();
+        }
+      });
+    }
+
+    const remainingFields = tempCustomFields.filter(cf => !cf.beforeTarget || !cf.beforeTarget.startsWith("std:"));
+    if (!remainingFields.length) {
+      grid.innerHTML = `<span style="font-size:12px; color:#64748b;">لا توجد فقرات إضافية مضافة في نهاية الاستمارة.</span>`;
+      return;
+    }
+
+    grid.innerHTML = remainingFields.map(cf => `
+      <div>
+        <label>${cf.label}</label>
+        <input type="text" value="${cf.value || ""}" placeholder="أدخل ${cf.label}..." oninput="updateInlineCustomFieldValue('${cf.id}', this.value)" />
+      </div>
+    `).join("");
+  }
+
+  function updateInlineCustomFieldValue(cfId, newVal) {
+    const item = tempCustomFields.find(x => x.id === cfId);
+    if (item) {
+      item.value = toArabicDigits(newVal);
+    }
+  }
+
+  function toggleEditCustomFieldsBox(forceState = null) {
+    const editBox = document.getElementById("editCustomFieldsBox");
+    const addBox = document.getElementById("addCustomFieldBox");
+    if (!editBox) return;
+    const shouldOpen = forceState !== null ? forceState : editBox.classList.contains("hidden");
+    if (shouldOpen) {
+      if (addBox) addBox.classList.add("hidden");
+      editBox.classList.remove("hidden");
+      renderEditCustomFieldsList();
+    } else {
+      editBox.classList.add("hidden");
+    }
+  }
+
+  function renderEditCustomFieldsList() {
+    const listWrap = document.getElementById("editCustomFieldsList");
+    if (!listWrap) return;
+    if (!tempCustomFields.length) {
+      listWrap.innerHTML = `<p style="font-size:12px; color:#64748b; margin:0;">لا توجد فقرات مضافة لتعديلها حالياً.</p>`;
+      return;
+    }
+
+    listWrap.innerHTML = tempCustomFields.map((cf, idx) => `
+      <div class="custom-edit-item">
+        <div>
+          <label>عنوان الفقرة</label>
+          <input type="text" value="${cf.label}" oninput="updateCustomFieldItem('${cf.id}', 'label', this.value)" />
+        </div>
+        <div>
+          <label>قيمة الفقرة</label>
+          <input type="text" value="${cf.value || ""}" oninput="updateCustomFieldItem('${cf.id}', 'value', this.value)" />
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomFieldItem('${cf.id}')">حذف الفقرة</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function updateCustomFieldItem(cfId, prop, val) {
+    const item = tempCustomFields.find(x => x.id === cfId);
+    if (!item) return;
+    item[prop] = prop === "value" ? toArabicDigits(val) : val;
+    renderCustomFormFields();
+  }
+
+  function deleteCustomFieldItem(cfId) {
+    if (!confirm("هل تريد حذف هذه الفقرة من الاستمارة؟")) return;
+    const stdGrid = document.getElementById("teacherStandardFieldsGrid");
+    if (stdGrid) {
+      const prevInj = stdGrid.querySelector(`[data-injected-cf="${cfId}"]`);
+      if (prevInj) prevInj.remove();
+    }
+    tempCustomFields = tempCustomFields.filter(x => x.id !== cfId);
+    renderCustomFormFields();
+    renderEditCustomFieldsList();
+    showToast("تم حذف الفقرة ✅");
   }
 
   function handleTeacherDocsUpload(event) {
@@ -2630,17 +3019,306 @@
       neighborhood: document.getElementById("tf_neighborhood").value.trim(),
       alley: document.getElementById("tf_alley").value.trim(),
       mahalla: document.getElementById("tf_mahalla").value.trim(),
+      customFields: JSON.parse(JSON.stringify(tempCustomFields)),
       documents: JSON.parse(JSON.stringify(tempTeacherDocs))
     };
     persistData();
     renderStaffTable();
-    showToast("تم حفظ استمارة معلومات المعلم والمستمسكات الثبوتية بنجاح ✅");
+    if (!document.getElementById("customStaffReportCard").classList.contains("hidden")) {
+      renderCustomStaffReportPreview();
+    }
+    showToast("تم حفظ استمارة معلومات المعلم والفقرات والمستمسكات بنجاح ✅");
   }
 
   function exportTeacherFormPdf() {
     const fullName = document.getElementById("tf_fullName").value.trim() || "استمارة_معلومات_المعلم";
     document.title = sanitizePdfFileName(fullName);
     document.body.classList.add("printing-teacher-form");
+    window.print();
+  }
+
+  /* ==================== إنشاء إكسل أو PDF بمعلومات الكادر حسب عناوين الحقول ==================== */
+  let customReportColumnTitles = ["الاسم الرباعي واللقب", "المنصب", "الاختصاص", "التولد", "التحصيل الدراسي", "رقم الهاتف"];
+
+  function toggleCustomStaffReportBuilder() {
+    const card = document.getElementById("customStaffReportCard");
+    if (!card) return;
+    if (!card.classList.contains("hidden")) {
+      card.classList.add("hidden");
+      return;
+    }
+    card.classList.remove("hidden");
+    renderCustomReportColumnInputs();
+    renderCustomStaffReportPreview();
+    card.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function closeCustomStaffReportBuilder() {
+    const card = document.getElementById("customStaffReportCard");
+    if (card) card.classList.add("hidden");
+  }
+
+  function addCustomReportColumn() {
+    customReportColumnTitles.push("");
+    renderCustomReportColumnInputs();
+    renderCustomStaffReportPreview();
+  }
+
+  function removeCustomReportColumn(idx) {
+    if (customReportColumnTitles.length <= 1) {
+      customReportColumnTitles = [""];
+    } else {
+      customReportColumnTitles.splice(idx, 1);
+    }
+    renderCustomReportColumnInputs();
+    renderCustomStaffReportPreview();
+  }
+
+  function resetCustomReportColumns() {
+    customReportColumnTitles = ["الاسم الرباعي واللقب", "المنصب", "الاختصاص", "التولد", "التحصيل الدراسي", "رقم الهاتف"];
+    renderCustomReportColumnInputs();
+    renderCustomStaffReportPreview();
+  }
+
+  function renderCustomReportColumnInputs() {
+    const strip = document.getElementById("customReportColumnsStrip");
+    if (!strip) return;
+    strip.innerHTML = customReportColumnTitles.map((title, idx) => `
+      <div class="excel-col-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="col-idx-badge">حقل ${toArabicDigits(idx + 1)}</span>
+          <button type="button" class="del-sub-btn" title="حذف العمود" onclick="removeCustomReportColumn(${idx})">✖</button>
+        </div>
+        <input type="text" value="${title}" placeholder="اكتب عنوان الحقل المطلوب..." oninput="updateCustomReportColumnTitle(${idx}, this.value)" />
+      </div>
+    `).join("");
+  }
+
+  function updateCustomReportColumnTitle(idx, val) {
+    customReportColumnTitles[idx] = val;
+    renderCustomStaffReportPreview();
+  }
+
+  function getOrderedStaffForCustomReport() {
+    const list = [...(appData.staff || [])];
+    const getPriority = (m) => {
+      const pos = normalizeStaffPositionValue(m.position || (m.infoForm && m.infoForm.position) || "");
+      if (pos === "مدير المدرسة") return 1;
+      if (pos === "معاون 1") return 2;
+      if (pos === "معاون 2") return 3;
+      return 4;
+    };
+    return list.sort((a, b) => {
+      const pa = getPriority(a);
+      const pb = getPriority(b);
+      if (pa !== pb) return pa - pb;
+      return compareArabicNames(a.name, b.name);
+    });
+  }
+
+  function resolveStaffFieldValueByHeader(member, headerTitle) {
+    const cleanHeader = (headerTitle || "").trim();
+    if (!cleanHeader) return "";
+    const normHeader = normalizeArabicComparableName(cleanHeader);
+    const info = member.infoForm || {};
+
+    // فحص الفقرات المضافة مسبقاً في استمارة المعلم أولاً
+    if (Array.isArray(info.customFields)) {
+      const matchedCustom = info.customFields.find(cf =>
+        normalizeArabicComparableName(cf.label) === normHeader ||
+        normalizeArabicComparableName(cf.label).includes(normHeader)
+      );
+      if (matchedCustom && matchedCustom.value !== undefined && matchedCustom.value !== "") {
+        return toArabicDigits(matchedCustom.value);
+      }
+    }
+
+    if (normHeader.includes("الاسم") || normHeader === "الاسم الرباعي واللقب") {
+      return info.fullName || member.name || "";
+    }
+    if (normHeader.includes("المنصب")) {
+      return formatPositionLabelArabic(member.position || info.position || "");
+    }
+    if (normHeader.includes("الاختصاص") || normHeader.includes("التخصص")) {
+      return member.specialty || info.specialty || "";
+    }
+    if (normHeader.includes("الجنس")) {
+      return info.gender || "";
+    }
+    if (normHeader.includes("التولد") || normHeader.includes("الميلاد")) {
+      return info.birthDate ? toArabicDigits(info.birthDate) : "";
+    }
+    if (normHeader.includes("الام") || normHeader.includes("الوالده")) {
+      return info.motherName || "";
+    }
+    if (normHeader.includes("الزوجه")) {
+      return info.wifeName || "";
+    }
+    if (normHeader.includes("الابناء") || normHeader.includes("الاطفال")) {
+      return info.childrenCount !== undefined && info.childrenCount !== "" ? toArabicDigits(info.childrenCount) : "";
+    }
+    if (normHeader.includes("الوطنيه")) {
+      return info.nationalId ? toArabicDigits(info.nationalId) : "";
+    }
+    if (normHeader.includes("التموينيه")) {
+      return info.rationCard ? toArabicDigits(info.rationCard) : "";
+    }
+    if (normHeader.includes("التخرج")) {
+      return info.gradYear ? toArabicDigits(info.gradYear) : "";
+    }
+    if (normHeader.includes("التحصيل") || normHeader.includes("الشهاده")) {
+      return info.education || "";
+    }
+    if (normHeader.includes("العنوان الوظيفي")) {
+      return info.jobTitle || "";
+    }
+    if (normHeader.includes("الرقم الوظيفي")) {
+      return info.jobNumber ? toArabicDigits(info.jobNumber) : "";
+    }
+    if (normHeader.includes("ملاك") || normHeader.includes("عقد")) {
+      return info.employmentType || "";
+    }
+    if (normHeader.includes("تولي المنصب")) {
+      return info.positionDate ? toArabicDigits(info.positionDate) : "";
+    }
+    if (normHeader.includes("التعيين") && !normHeader.includes("الامر")) {
+      return info.hireDate ? toArabicDigits(info.hireDate) : "";
+    }
+    if (normHeader.includes("المباشره") && !normHeader.includes("الامر")) {
+      return info.currentSchoolStartDate ? toArabicDigits(info.currentSchoolStartDate) : "";
+    }
+    if (normHeader.includes("امر") && normHeader.includes("مباشره")) {
+      return info.startOrder ? toArabicDigits(info.startOrder) : "";
+    }
+    if (normHeader.includes("امر") && (normHeader.includes("تعيين") || normHeader.includes("اول"))) {
+      return info.firstHireOrder ? toArabicDigits(info.firstHireOrder) : "";
+    }
+    if (normHeader.includes("الهاتف") || normHeader.includes("الموبايل") || normHeader.includes("رقم")) {
+      return info.phone ? toArabicDigits(normalizeLocalZeroSeven(info.phone)) : "";
+    }
+    if (normHeader.includes("السكن")) {
+      return info.residence || "";
+    }
+    if (normHeader.includes("العنوان")) {
+      return info.address || "";
+    }
+    if (normHeader.includes("الحي")) {
+      return info.neighborhood || "";
+    }
+    if (normHeader.includes("الزقاق")) {
+      return info.alley ? toArabicDigits(info.alley) : "";
+    }
+    if (normHeader.includes("المحله")) {
+      return info.mahalla ? toArabicDigits(info.mahalla) : "";
+    }
+    if (normHeader.includes("المواد")) {
+      return (member.subjects || []).join("، ");
+    }
+    if (normHeader.includes("الصفوف") || normHeader.includes("الشعب")) {
+      return (member.classIds || []).map(cid => {
+        const c = appData.classes.find(x => x.id === cid);
+        return c ? c.name : cid;
+      }).join("، ");
+    }
+
+    return "";
+  }
+
+  function buildCustomStaffTableMatrix() {
+    const activeCols = customReportColumnTitles
+      .map((t, i) => ({ title: (t || "").trim(), idx: i }))
+      .filter(c => c.title.length > 0);
+
+    const colsToUse = activeCols.length > 0 ? activeCols.map(c => c.title) : ["الاسم الرباعي واللقب", "المنصب", "الاختصاص"];
+    const orderedStaff = getOrderedStaffForCustomReport();
+
+    const headers = ["ت", ...colsToUse];
+    const rows = orderedStaff.map((member, idx) => {
+      const rowCells = [toArabicDigits(idx + 1)];
+      colsToUse.forEach(colTitle => {
+        const val = resolveStaffFieldValueByHeader(member, colTitle);
+        rowCells.push(val !== "" ? val : "—");
+      });
+      return rowCells;
+    });
+
+    return { headers, rows };
+  }
+
+  function renderCustomStaffReportPreview() {
+    const wrap = document.getElementById("customStaffPreviewTableWrap");
+    const schoolHdr = document.getElementById("customReportSchoolHeader");
+    const subHdr = document.getElementById("customReportSubHeader");
+    if (!wrap) return;
+
+    if (schoolHdr) schoolHdr.textContent = appData.settings.schoolName || "مدرسة الحدباء الابتدائية المختلطة";
+    if (subHdr) subHdr.textContent = `جدول معلومات الكادر — العام الدراسي ${toArabicDigits(appData.settings.academicYear || "2026 - 2027")}`;
+
+    const { headers, rows } = buildCustomStaffTableMatrix();
+    let html = `<table class="custom-staff-preview-table"><thead><tr>`;
+    headers.forEach(h => {
+      html += `<th>${h}</th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    rows.forEach(r => {
+      html += `<tr>`;
+      r.forEach((cell, cIdx) => {
+        if (cIdx === 0) {
+          html += `<td><span class="seq-chip">${cell}</span></td>`;
+        } else if (cIdx === 1) {
+          html += `<td><strong>${cell}</strong></td>`;
+        } else {
+          html += `<td>${cell}</td>`;
+        }
+      });
+      html += `</tr>`;
+    });
+
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+  }
+
+  function exportCustomStaffReportExcel() {
+    const { headers, rows } = buildCustomStaffTableMatrix();
+    const headingTitle = `${appData.settings.schoolName || "مدرسة الحدباء الابتدائية المختلطة"} — معلومات الكادر (${toArabicDigits(appData.settings.academicYear || "2026 - 2027")})`;
+
+    let htmlTable = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body dir="rtl">
+        <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma,Arial,sans-serif;">
+          <tr><td colspan="${headers.length}" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:15px;">${headingTitle}</td></tr>
+    `;
+
+    htmlTable += `<tr style="background:#1e8449; color:#ffffff; font-weight:bold;">`;
+    headers.forEach(h => {
+      htmlTable += `<td>${h}</td>`;
+    });
+    htmlTable += `</tr>`;
+
+    rows.forEach(r => {
+      htmlTable += `<tr>`;
+      r.forEach(cellVal => {
+        htmlTable += `<td>${cellVal}</td>`;
+      });
+      htmlTable += `</tr>`;
+    });
+
+    htmlTable += `</table></body></html>`;
+    const blob = new Blob(["\ufeff" + htmlTable], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `معلومات_الكادر_${new Date().toISOString().slice(0,10)}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير جدول معلومات الكادر بصيغة إكسل ✅");
+  }
+
+  function exportCustomStaffReportPdf() {
+    renderCustomStaffReportPreview();
+    document.title = sanitizePdfFileName("معلومات_الكادر_المدرسي");
+    document.body.classList.add("printing-custom-staff-report");
     window.print();
   }
 

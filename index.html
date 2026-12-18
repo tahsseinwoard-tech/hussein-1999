@@ -1706,12 +1706,12 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="toggleGeminiSchedulePanel(false)">✖ إغلاق</button>
           </div>
           <p style="margin:0 0 8px; font-size:12.5px; color:#4b5563;">
-            أدخل حصص كل معلم وكل صف (سطر لكل قيد أو عدة قيود في سطر واحد)، مثال:
-            <strong>يوم الاحد الصف الاول أ المادة الرياضيات والمعلم حسين ع عدد الحصص 6</strong>
+            أدخل حصص كل معلم وكل صف (سطر لكل قيد)، مثال:
+            <strong>الأول أ ، الماده: إسلامية ، عدد الحصص في الاسبوع 2 حصه ، معلم الماده: شروق</strong>
           </p>
           <textarea id="geminiSchedulePromptInput" class="gemini-prompt-textarea" placeholder="مثال:
-يوم الاحد الصف الاول أ المادة الرياضيات والمعلم حسين ع عدد الحصص 6
-الاثنين الصف السادس أ المادة العلوم والمعلم أحمد ك عدد الحصص 5"></textarea>
+الأول أ ، الماده: إسلامية ، عدد الحصص في الاسبوع 2 حصه ، معلم الماده: شروق
+يوم الاحد الصف الاول أ المادة الرياضيات والمعلم حسين ع عدد الحصص 6"></textarea>
           <div class="actions-row" style="margin-top:8px;">
             <button type="button" class="btn btn-gemini btn-sm" onclick="applyGeminiScheduleStructuring()">
               <svg class="gemini-spark-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -5031,9 +5031,8 @@
           5: "الخامس أ",
           6: "السادس أ"
         };
-        const newClsId = `CLS-${nextGrade}A-${Date.now().toString().slice(-3)}`;
         targetCls = {
-          id: newClsId,
+          id: "CLS-G" + nextGrade + "-" + Date.now().toString().slice(-4),
           grade: nextGrade,
           name: gradeNames[nextGrade] || `الصف ${nextGrade}`,
           advisor: "غير محدد"
@@ -5050,21 +5049,21 @@
       st.scores = freshScores;
       promotedCount++;
     });
-    if (promotedCount === 0 && graduatedCount === 0) {
-      alert("لا يوجد تلاميذ مستوفون لشروط الترحيل حالياً (يُرحّل الناجح نهائياً أو بعد نجاحه في الدور الثاني).");
-      return;
-    }
     normalizeSubjectsOrderForGrades(appData);
     persistData();
     populateClassSelects();
     renderClassesTable();
     renderStudentsList();
-    showToast(`تم ترحيل (${toArabicDigits(promotedCount)}) تلميذ إلى الصف التالي${graduatedCount ? `، وتخرج (${toArabicDigits(graduatedCount)}) من السادس` : ""} ✅`);
+    if (promotedCount === 0 && graduatedCount === 0) {
+      showToast("لا يوجد تلاميذ مستوفون للترحيل حالياً.", true);
+    } else {
+      showToast(`تم ترحيل (${toArabicDigits(promotedCount)}) تلميذ ناجح ✅${graduatedCount ? ` (وتخرج ${toArabicDigits(graduatedCount)} من السادس)` : ""}`);
+    }
   }
   function deleteAllStudentsInClass() {
     const filterVal = document.getElementById("filterClassSelect").value;
     if (!filterVal || filterVal === "ALL") {
-      alert("يرجى اختيار صف وشعبة محددة من قائمة (تصفية حسب الصف والشعبة) أولاً.");
+      alert("يرجى اختيار صف وشعبة محددة من قائمة التصفية أولاً لحذف تلاميذها.");
       return;
     }
     const cls = appData.classes.find(c => c.id === filterVal);
@@ -5074,47 +5073,40 @@
       alert(`لا يوجد تلاميذ في (${clsName}) لحذفهم.`);
       return;
     }
-    if (!confirm(`هل أنت متأكد من حذف جميع تلاميذ (${clsName}) وعددهم (${toArabicDigits(countInClass)}) تلميذ؟ لا يمكن التراجع عن هذا الإجراء.`)) {
+    if (!confirm(`هل أنت متأكد من حذف جميع تلاميذ (${clsName}) وعددهم (${toArabicDigits(countInClass)}) تلميذ؟`)) {
       return;
     }
-    const removedIds = new Set(appData.students.filter(s => s.classId === filterVal).map(s => s.id));
     appData.students = appData.students.filter(s => s.classId !== filterVal);
-    if (appData.teacherMonthlyLogs) {
-      removedIds.forEach(id => delete appData.teacherMonthlyLogs[id]);
-    }
-    if (currentEditingStudentId && removedIds.has(currentEditingStudentId)) {
+    if (currentEditingStudentId && !appData.students.some(s => s.id === currentEditingStudentId)) {
       closeGradeEditor();
-    }
-    if (editingStudentId && removedIds.has(editingStudentId)) {
-      cancelEditStudent();
     }
     persistData();
     renderStudentsList();
-    showToast(`تم حذف جميع تلاميذ (${clsName}) بنجاح ✅`);
+    showToast(`تم حذف جميع تلاميذ (${clsName}) ✅`);
   }
   function renderStudentsList() {
     const tbody = document.getElementById("studentsTableBody");
+    if (!tbody) return;
     const filterClass = document.getElementById("filterClassSelect").value;
     const search = (document.getElementById("searchStudentInput").value || "").trim().toLowerCase();
     tbody.innerHTML = "";
-    const sortedStudents = [...appData.students].sort((a, b) => compareArabicNames(a.name, b.name));
-    const filtered = sortedStudents.filter(st => {
-      const matchClass = filterClass === "ALL" || st.classId === filterClass;
-      const matchName = !search || st.name.toLowerCase().includes(search);
-      return matchClass && matchName;
-    });
+    const filtered = appData.students
+      .filter(st => {
+        const matchClass = filterClass === "ALL" || st.classId === filterClass;
+        const matchName = !search || st.name.toLowerCase().includes(search);
+        return matchClass && matchName;
+      })
+      .sort((a, b) => compareArabicNames(a.name, b.name));
     filtered.forEach(st => {
       const cls = appData.classes.find(c => c.id === st.classId);
       const outcome = evaluateStudentOutcome(st);
-      const seqNum = getStudentSequenceNumber(st.id, filterClass !== "ALL" ? filterClass : null);
+      const seqNum = getStudentSequenceNumber(st.id, filterClass !== "ALL" ? filterClass : st.classId);
       const shareUrl = buildParentShareUrl(st.id);
       const waPhone = formatPhoneForWhatsApp(st.phone);
-      const waText = encodeURIComponent(
-        `السلام عليكم ولي أمر التلميذ (${st.name})\n${appData.settings.schoolName}\nالنتيجة: ${outcome.label}\nرابط نتيجة التلميذ:\n${shareUrl}`
+      const waMsg = encodeURIComponent(
+        `السلام عليكم ولي أمر التلميذ (${st.name})\nنتيجة الطالب في ${appData.settings.schoolName}:\nالنتيجة: ${outcome.label}\nرابط النتيجة الإلكتروني:\n${shareUrl}`
       );
-      const waLink = waPhone
-        ? `https://wa.me/${waPhone}?text=${waText}`
-        : `https://wa.me/?text=${waText}`;
+      const waLink = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><span class="seq-chip">${toArabicDigits(seqNum)}</span></td>
@@ -5124,14 +5116,13 @@
         <td><span class="badge ${outcome.badge}">${outcome.label}</span></td>
         <td>
           <div style="display:flex; gap:5px; justify-content:center; flex-wrap:wrap;">
-            <a class="btn btn-whatsapp btn-sm" href="${waLink}" target="_blank">واتساب</a>
-            <button class="btn btn-outline btn-sm" onclick="copyParentLink('${st.id}')">نسخ الرابط</button>
+            <a class="btn btn-whatsapp btn-sm" target="_blank" href="${waLink}">واتساب</a>
             <button class="btn btn-primary btn-sm" onclick="exportStudentPdf('${st.id}')">PDF</button>
           </div>
         </td>
         <td>
           <div style="display:flex; gap:5px; justify-content:center; flex-wrap:wrap;">
-            <button class="btn btn-success btn-sm" onclick="openGradeEditor('${st.id}')">رصد الدرجات</button>
+            <button class="btn btn-outline btn-sm" onclick="openGradeEditor('${st.id}')">الدرجات</button>
             <button class="btn btn-warning btn-sm" onclick="startEditStudent('${st.id}')">تعديل</button>
             <button class="btn btn-danger btn-sm" onclick="deleteStudent('${st.id}')">حذف</button>
           </div>
@@ -5143,42 +5134,70 @@
   function deleteStudent(studentId) {
     if (!confirm("هل تريد حذف هذا التلميذ نهائياً؟")) return;
     appData.students = appData.students.filter(s => s.id !== studentId);
-    if (appData.teacherMonthlyLogs && appData.teacherMonthlyLogs[studentId]) {
-      delete appData.teacherMonthlyLogs[studentId];
-    }
     if (editingStudentId === studentId) cancelEditStudent();
     persistData();
     renderStudentsList();
     if (currentEditingStudentId === studentId) closeGradeEditor();
     showToast("تم حذف التلميذ");
   }
+  function addCustomSubjectToStudent() {
+    if (!currentEditingStudentId) return;
+    const student = appData.students.find(s => s.id === currentEditingStudentId);
+    if (!student) return;
+    const input = document.getElementById("newSubjectNameInput");
+    const subName = (input ? input.value : "").trim();
+    if (!subName) {
+      alert("يرجى كتابة اسم المادة الجديدة.");
+      return;
+    }
+    if (!student.scores) student.scores = {};
+    if (Object.prototype.hasOwnProperty.call(student.scores, subName)) {
+      alert("هذه المادة موجودة مسبقاً في جدول التلميذ.");
+      return;
+    }
+    student.scores[subName] = { oct: "", nov: "", dec: "", mid: "", mar: "", apr: "", final: "", second: "" };
+    persistData();
+    openGradeEditor(student.id);
+    showToast(`تمت إضافة مادة (${subName}) للتلميذ ✅`);
+  }
+  function deleteSubjectFromStudent(subName) {
+    if (!currentEditingStudentId) return;
+    const student = appData.students.find(s => s.id === currentEditingStudentId);
+    if (!student || !student.scores) return;
+    if (!confirm(`هل تريد حذف مادة (${subName}) من جدول هذا التلميذ؟`)) return;
+    delete student.scores[subName];
+    persistData();
+    openGradeEditor(student.id);
+    showToast(`تم حذف مادة (${subName}) ✅`);
+  }
   function openGradeEditor(studentId) {
-    const st = appData.students.find(s => s.id === studentId);
-    if (!st) return;
-    const cls = appData.classes.find(c => c.id === st.classId);
-    const isLower = cls ? cls.grade <= 4 : true;
+    const student = appData.students.find(s => s.id === studentId);
+    if (!student) return;
     currentEditingStudentId = studentId;
-    document.getElementById("editorTitle").textContent = `رصد درجات: ${st.name} (${cls ? cls.name : ""})`;
+    const cls = appData.classes.find(c => c.id === student.classId);
+    const isLower = cls && cls.grade <= 4;
+    document.getElementById("editorTitle").textContent = `رصد درجات: ${student.name} (${cls ? cls.name : ""})`;
     const wrap = document.getElementById("gradeEditorTableWrap");
-    const subjects = Object.keys(st.scores || {});
+    const subjects = Object.keys(student.scores || {});
     const manageBarHtml = `
-      <div class="subject-manage-bar no-print">
-        <label style="margin:0; color:var(--primary);">إضافة مادة دراسية لهذا التلميذ:</label>
-        <input type="text" id="newSubjectNameInput" placeholder="اكتب اسم المادة (مثال: الحاسوب أو الخط)" />
-        <button type="button" class="btn btn-success btn-sm" onclick="addSubjectToEditingStudent()">➕ إضافة مادة</button>
+      <div class="subject-manage-bar">
+        <strong style="color:var(--primary); font-size:13px;">إدارة مواد التلميذ:</strong>
+        <input type="text" id="newSubjectNameInput" placeholder="اسم مادة إضافية (مثال: حاسوب)" />
+        <button type="button" class="btn btn-success btn-sm" onclick="addCustomSubjectToStudent()">➕ إضافة مادة</button>
       </div>
     `;
     if (isLower) {
       let html = manageBarHtml + `<table><thead><tr>
         <th>المادة</th><th>تشرين الأول</th><th>تشرين الثاني</th><th>كانون الأول</th>
-        <th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>النهائية</th><th>الدور الثاني</th>
+        <th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>نهاية السنة</th><th>الدور الثاني</th>
       </tr></thead><tbody>`;
       subjects.forEach(sub => {
-        const s = st.scores[sub] || {};
+        const s = student.scores[sub] || {};
+        const escapedSub = sub.replace(/'/g, "\\'");
         html += `<tr data-sub="${sub}">
-          <td><strong>${sub}</strong><button type="button" class="del-sub-btn" title="حذف المادة" onclick="removeSubjectFromEditingStudent('${sub.replace(/'/g, "\\'")}')">✖</button></td>
+          <td><strong>${sub}</strong><button type="button" class="del-sub-btn" title="حذف المادة" onclick="deleteSubjectFromStudent('${escapedSub}')">✖</button></td>
           ${["oct","nov","dec","mid","mar","apr","final","second"].map(k =>
-            `<td><input type="text" inputmode="decimal" class="score-input" data-k="${k}" value="${toArabicDigits(s[k] ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls ? cls.grade : 1}, this.value, this)" /></td>`
+            `<td><input type="text" inputmode="decimal" class="score-input" data-k="${k}" value="${toArabicDigits(s[k] ?? "")}" oninput="enforceArabicGradeInput(this); validatePrimaryMaxTenAlert(${cls.grade}, this.value, this)" /></td>`
           ).join("")}
         </tr>`;
       });
@@ -5186,22 +5205,32 @@
       wrap.innerHTML = html;
     } else {
       let html = manageBarHtml + `<table><thead><tr>
-        <th>المادة</th><th>تشرين١</th><th>تشرين٢</th><th>كانون١</th><th>معدل ف١</th>
-        <th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>معدل ف٢</th>
-        <th>السعي</th><th>النهائية</th><th>الدور الثاني</th>
+        <th>المادة</th><th>تشرين١</th><th>تشرين٢</th><th>كانون١</th><th>معدل فصل١</th>
+        <th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>معدل فصل٢</th>
+        <th>السعي</th><th>نهاية السنة</th><th>المجموع النهائي</th><th>الدور الثاني</th>
       </tr></thead><tbody>`;
       subjects.forEach(sub => {
-        const s = st.scores[sub] || {};
+        const s = student.scores[sub] || {};
         const calc = calculateUpperSubject(s);
+        const escapedSub = sub.replace(/'/g, "\\'");
+        const t1Cls = getGradeColorClass(calc.term1Avg, false);
+        const t2Cls = getGradeColorClass(calc.term2Avg, false);
+        const saeeCls = getGradeColorClass(calc.saee, false);
+        const finCls = getGradeColorClass(calc.finalTotal, false);
         html += `<tr data-sub="${sub}">
-          <td><strong>${sub}</strong><button type="button" class="del-sub-btn" title="حذف المادة" onclick="removeSubjectFromEditingStudent('${sub.replace(/'/g, "\\'")}')">✖</button></td>
-          ${["oct","nov","dec"].map(k => `<td><input type="text" inputmode="decimal" class="score-input" data-k="${k}" value="${toArabicDigits(s[k] ?? "")}" oninput="enforceArabicGradeInput(this)" /></td>`).join("")}
-          <td class="readonly-cell">${calc.term1Avg !== "" ? toArabicDigits(calc.term1Avg) : "-"}</td>
+          <td><strong>${sub}</strong><button type="button" class="del-sub-btn" title="حذف المادة" onclick="deleteSubjectFromStudent('${escapedSub}')">✖</button></td>
+          ${["oct","nov","dec"].map(k =>
+            `<td><input type="text" inputmode="decimal" class="score-input" data-k="${k}" value="${toArabicDigits(s[k] ?? "")}" oninput="enforceArabicGradeInput(this)" /></td>`
+          ).join("")}
+          <td class="readonly-cell ${t1Cls}">${calc.term1Avg !== "" ? toArabicDigits(calc.term1Avg) : "-"}</td>
           <td><input type="text" inputmode="decimal" class="score-input" data-k="mid" value="${toArabicDigits(s.mid ?? "")}" oninput="enforceArabicGradeInput(this)" /></td>
-          ${["mar","apr"].map(k => `<td><input type="text" inputmode="decimal" class="score-input" data-k="${k}" value="${toArabicDigits(s[k] ?? "")}" oninput="enforceArabicGradeInput(this)" /></td>`).join("")}
-          <td class="readonly-cell">${calc.term2Avg !== "" ? toArabicDigits(calc.term2Avg) : "-"}</td>
-          <td class="readonly-cell">${calc.saee !== "" ? toArabicDigits(calc.saee) : "-"}</td>
+          ${["mar","apr"].map(k =>
+            `<td><input type="text" inputmode="decimal" class="score-input" data-k="${k}" value="${toArabicDigits(s.mar !== undefined && k==="mar" ? s.mar : (s[k] ?? ""))}" oninput="enforceArabicGradeInput(this)" /></td>`
+          ).join("")}
+          <td class="readonly-cell ${t2Cls}">${calc.term2Avg !== "" ? toArabicDigits(calc.term2Avg) : "-"}</td>
+          <td class="readonly-cell ${saeeCls}">${calc.saee !== "" ? toArabicDigits(calc.saee) : "-"}</td>
           <td><input type="text" inputmode="decimal" class="score-input" data-k="final" value="${toArabicDigits(s.final ?? "")}" oninput="enforceArabicGradeInput(this)" /></td>
+          <td class="readonly-cell ${finCls}">${calc.finalTotal !== "" ? toArabicDigits(calc.finalTotal) : "-"}</td>
           <td><input type="text" inputmode="decimal" class="score-input" data-k="second" value="${toArabicDigits(s.second ?? "")}" oninput="enforceArabicGradeInput(this)" /></td>
         </tr>`;
       });
@@ -5211,82 +5240,41 @@
     document.getElementById("gradeEditorCard").classList.remove("hidden");
     document.getElementById("gradeEditorCard").scrollIntoView({ behavior: "smooth" });
   }
-  function addSubjectToEditingStudent() {
+  function saveStudentGrades() {
     if (!currentEditingStudentId) return;
-    const st = appData.students.find(s => s.id === currentEditingStudentId);
-    if (!st) return;
-    const input = document.getElementById("newSubjectNameInput");
-    const subName = (input ? input.value : "").trim();
-    if (!subName) {
-      alert("يرجى كتابة اسم المادة المراد إضافتها.");
-      return;
-    }
-    if (!st.scores) st.scores = {};
-    if (st.scores[subName]) {
-      alert("هذه المادة موجودة مسبقاً في جدول التلميذ.");
-      return;
-    }
-    st.scores[subName] = { oct: "", nov: "", dec: "", mid: "", mar: "", apr: "", final: "", second: "" };
+    const student = appData.students.find(s => s.id === currentEditingStudentId);
+    if (!student) return;
+    const cls = appData.classes.find(c => c.id === student.classId);
+    const isLower = cls && cls.grade <= 4;
+    let hasOverTenInLower = false;
+    document.querySelectorAll("#gradeEditorTableWrap tbody tr").forEach(tr => {
+      const sub = tr.dataset.sub;
+      const obj = student.scores[sub] || {};
+      tr.querySelectorAll("input.score-input").forEach(inp => {
+        const k = inp.dataset.k;
+        const numVal = parseFlexibleNumber(inp.value);
+        const val = isNaN(numVal) ? "" : numVal;
+        if (isLower && val !== "" && val > 10) hasOverTenInLower = true;
+        obj[k] = val;
+      });
+      student.scores[sub] = obj;
+    });
     persistData();
-    openGradeEditor(st.id);
-    showToast(`تمت إضافة مادة (${subName}) ✅`);
-  }
-  function removeSubjectFromEditingStudent(subName) {
-    if (!currentEditingStudentId) return;
-    const st = appData.students.find(s => s.id === currentEditingStudentId);
-    if (!st || !st.scores) return;
-    if (!confirm(`هل تريد حذف مادة (${subName}) من درجات هذا التلميذ؟`)) return;
-    delete st.scores[subName];
-    persistData();
-    openGradeEditor(st.id);
-    showToast(`تم حذف مادة (${subName}) ✅`);
+    renderStudentsList();
+    openGradeEditor(student.id);
+    if (hasOverTenInLower) {
+      showToast("⚠️ تم الحفظ، لكن توجد درجة أكبر من ١٠ في الصفوف الأولية!", true);
+    } else {
+      showToast("تم حفظ الدرجات وتحديث المعدلات والنتيجة ✅");
+    }
   }
   function closeGradeEditor() {
     currentEditingStudentId = null;
     document.getElementById("gradeEditorCard").classList.add("hidden");
   }
-  function saveStudentGrades() {
-    if (!currentEditingStudentId) return;
-    const st = appData.students.find(s => s.id === currentEditingStudentId);
-    if (!st) return;
-    const cls = appData.classes.find(c => c.id === st.classId);
-    const gradeNum = cls ? cls.grade : 1;
-    let hasOverTen = false;
-    const rows = document.querySelectorAll("#gradeEditorTableWrap tbody tr");
-    rows.forEach(row => {
-      const sub = row.getAttribute("data-sub");
-      const scoreObj = {};
-      row.querySelectorAll("input.score-input").forEach(inp => {
-        const k = inp.getAttribute("data-k");
-        const numVal = parseFlexibleNumber(inp.value);
-        const finalNum = isNaN(numVal) ? "" : numVal;
-        if (gradeNum <= 4 && finalNum !== "" && finalNum > 10) {
-          hasOverTen = true;
-        }
-        scoreObj[k] = finalNum;
-      });
-      st.scores[sub] = scoreObj;
-    });
-    persistData();
-    renderStudentsList();
-    openGradeEditor(st.id);
-    if (hasOverTen) {
-      showToast("⚠️ تنبيه: تم حفظ درجة أكبر من ١٠ في الصفوف الأولية!", true);
-    } else {
-      showToast("تم حفظ الدرجات وتحديث النتيجة تلقائياً ✅");
-    }
-  }
   function buildParentShareUrl(studentId) {
     const base = window.location.href.split("?")[0];
     return `${base}?id=${encodeURIComponent(studentId)}`;
-  }
-  function copyParentLink(studentId) {
-    const url = buildParentShareUrl(studentId);
-    navigator.clipboard?.writeText(url).then(() => {
-      showToast("تم نسخ رابط نتيجة التلميذ ✅");
-    }).catch(() => {
-      prompt("انسخ الرابط التالي:", url);
-    });
   }
   function populatePreviewSelect() {
     const sel = document.getElementById("previewStudentSelect");
@@ -5297,7 +5285,9 @@
       sel.innerHTML += `<option value="${st.id}">${st.name} — ${cls ? cls.name : ""}</option>`;
     });
     if (sortedStudents.length > 0) {
-      renderParentCard(sortedStudents[0].id);
+      const targetId = currentEditingStudentId || sortedStudents[0].id;
+      sel.value = targetId;
+      renderParentCard(targetId);
     } else {
       document.getElementById("parentCardContainer").innerHTML = "<p>لا يوجد تلاميذ لعرض بطاقتهم.</p>";
     }
@@ -5309,17 +5299,11 @@
     renderParentCard(currentEditingStudentId);
   }
   function exportStudentPdf(studentId) {
-    const st = appData.students.find(s => s.id === studentId);
-    const studentName = st ? st.name : "نتيجة_التلميذ";
-    if (!isAuthenticated && !loggedInStaffId) {
-      renderParentCard(studentId, true);
-      setTimeout(() => printCardWithStudentName(studentName), 200);
-      return;
-    }
     switchTab("parentTab", document.querySelectorAll("#adminNav button")[3]);
     document.getElementById("previewStudentSelect").value = studentId;
     renderParentCard(studentId);
-    setTimeout(() => printCardWithStudentName(studentName), 200);
+    const st = appData.students.find(s => s.id === studentId);
+    setTimeout(() => printCardWithStudentName(st ? st.name : "نتيجة_التلميذ"), 200);
   }
   function formatDisplayGradeArabic(val) {
     if (val === "" || val === null || val === undefined) return "-";
@@ -5327,501 +5311,262 @@
   }
   function renderParentCard(studentId, isPublicView = false) {
     const container = document.getElementById("parentCardContainer");
-    const st = appData.students.find(s => s.id === studentId);
-    if (!st) {
-      container.innerHTML = `<div class="card"><h3>عذراً، لم يتم العثور على نتيجة لهذا الرمز.</h3></div>`;
+    const student = appData.students.find(s => s.id === studentId);
+    if (!student) {
+      container.innerHTML = `<div class="card"><h2>عذراً</h2><p>لم يتم العثور على نتيجة لهذا التلميذ.</p></div>`;
       return;
     }
-    if (isPublicView) {
-      document.getElementById("parentSelectorBox").classList.add("hidden");
-      document.getElementById("adminNav").classList.add("hidden");
-    }
-    const cls = appData.classes.find(c => c.id === st.classId);
-    const isLower = cls ? cls.grade <= 4 : true;
+    const cls = appData.classes.find(c => c.id === student.classId);
+    const isLower = cls && cls.grade <= 4;
     const isUpper56 = cls && (cls.grade === 5 || cls.grade === 6);
-    const outcome = evaluateStudentOutcome(st);
-    const seqNum = getStudentSequenceNumber(st.id, st.classId);
-    const subjects = Object.keys(st.scores || {});
-    const decisionInfo = isLower ? { applied: false, perSubject: {} } : computeDecisionDistribution(st);
-    const adminNoteText = (appData.settings.adminNote || "").trim() || "نتمنى لتلاميذنا الأعزاء دوام الموفقية والنجاح.";
-    let rowsHtml = "";
+    const outcome = evaluateStudentOutcome(student);
+    const shareUrl = buildParentShareUrl(student.id);
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(shareUrl)}`;
+    const subjects = Object.keys(student.scores || {});
+    const cardSeqNum = getStudentSequenceNumber(student.id, student.classId);
+    const decisionDist = isLower ? { applied: false, perSubject: {} } : computeDecisionDistribution(student);
+    const currentDecisionPoints = Number(student.decisionPoints || 0);
     let totalFinalSum = 0;
     let totalFinalCount = 0;
+    let totalSaeeSum = 0;
+    let totalSaeeCount = 0;
+    let rowsHtml = "";
     if (isLower) {
       subjects.forEach(sub => {
-        const s = st.scores[sub] || {};
-        const finColor = getGradeColorClass(s.final, true);
-        const secColor = getGradeColorClass(s.second, true);
-        const finNum = parseFlexibleNumber(s.final);
-        const secNum = parseFlexibleNumber(s.second);
-        const effVal = !isNaN(secNum) ? secNum : finNum;
-        if (!isNaN(effVal)) {
-          totalFinalSum += effVal;
+        const s = student.scores[sub] || {};
+        const finalVal = (s.second !== "" && s.second !== undefined) ? s.second : s.final;
+        if (finalVal !== "" && finalVal !== undefined && !isNaN(parseFlexibleNumber(finalVal))) {
+          totalFinalSum += parseFlexibleNumber(finalVal);
           totalFinalCount++;
         }
+        const octCls = getGradeColorClass(s.oct, true);
+        const novCls = getGradeColorClass(s.nov, true);
+        const decCls = getGradeColorClass(s.dec, true);
+        const midCls = getGradeColorClass(s.mid, true);
+        const marCls = getGradeColorClass(s.mar, true);
+        const aprCls = getGradeColorClass(s.apr, true);
+        const finCls = getGradeColorClass(s.final, true);
+        const secCls = getGradeColorClass(s.second, true);
         rowsHtml += `<tr>
           <td><strong>${sub}</strong></td>
-          <td class="${getGradeColorClass(s.oct, true)}">${formatDisplayGradeArabic(s.oct)}</td>
-          <td class="${getGradeColorClass(s.nov, true)}">${formatDisplayGradeArabic(s.nov)}</td>
-          <td class="${getGradeColorClass(s.dec, true)}">${formatDisplayGradeArabic(s.dec)}</td>
-          <td class="${getGradeColorClass(s.mid, true)}">${formatDisplayGradeArabic(s.mid)}</td>
-          <td class="${getGradeColorClass(s.mar, true)}">${formatDisplayGradeArabic(s.mar)}</td>
-          <td class="${getGradeColorClass(s.apr, true)}">${formatDisplayGradeArabic(s.apr)}</td>
-          <td class="${finColor}"><strong>${formatDisplayGradeArabic(s.final)}</strong></td>
-          <td class="${secColor}">${formatDisplayGradeArabic(s.second)}</td>
+          <td class="${octCls}">${formatDisplayGradeArabic(s.oct)}</td>
+          <td class="${novCls}">${formatDisplayGradeArabic(s.nov)}</td>
+          <td class="${decCls}">${formatDisplayGradeArabic(s.dec)}</td>
+          <td class="${midCls}">${formatDisplayGradeArabic(s.mid)}</td>
+          <td class="${marCls}">${formatDisplayGradeArabic(s.mar)}</td>
+          <td class="${aprCls}">${formatDisplayGradeArabic(s.apr)}</td>
+          <td class="${finCls}">${formatDisplayGradeArabic(s.final)}</td>
+          <td class="${secCls}">${formatDisplayGradeArabic(s.second)}</td>
         </tr>`;
       });
-      const avgLower = totalFinalCount > 0 ? (totalFinalSum / totalFinalCount).toFixed(1) : "-";
-      rowsHtml += `<tr class="total-summary-row">
-        <td colspan="7">المجموع والمعدل العام (من ١٠)</td>
-        <td>${totalFinalCount > 0 ? toArabicDigits(totalFinalSum) : "-"}</td>
-        <td>${avgLower !== "-" ? toArabicDigits(avgLower) : "-"}</td>
-      </tr>`;
     } else {
       subjects.forEach(sub => {
-        const s = st.scores[sub] || {};
+        const s = student.scores[sub] || {};
         const calc = calculateUpperSubject(s);
-        const grant = decisionInfo.applied ? decisionInfo.perSubject[sub] : null;
-        let finalCellHtml = `<strong class="${getGradeColorClass(calc.finalTotal, false)}">${formatDisplayGradeArabic(calc.finalTotal)}</strong>`;
-        let effectiveForSum = calc.effectiveFinal;
+        const grant = decisionDist.applied ? decisionDist.perSubject[sub] : null;
+        let displayFinalNum = calc.finalTotal;
+        let finalCellHtml = `<span class="${getGradeColorClass(calc.finalTotal, false)}">${formatDisplayGradeArabic(calc.finalTotal)}</span>`;
         if (grant && isNaN(parseFlexibleNumber(s.second))) {
-          effectiveForSum = grant.updated;
+          displayFinalNum = grant.updated;
           finalCellHtml = `
-            <span class="decision-grade-box" title="تم رفع الدرجة بقرار من ${toArabicDigits(grant.original)} إلى ${toArabicDigits(grant.updated)}">
+            <span class="decision-grade-box" title="تمت إضافة ${toArabicDigits(grant.added)} درجة قرار">
               <span class="decision-new-num">${toArabicDigits(grant.updated)}</span>
               <span class="decision-old-slash">${toArabicDigits(grant.original)}</span>
             </span>
           `;
         }
-        if (effectiveForSum !== "" && !isNaN(parseFlexibleNumber(effectiveForSum))) {
-          totalFinalSum += parseFlexibleNumber(effectiveForSum);
+        const effectiveForAvg = (s.second !== "" && s.second !== undefined && !isNaN(parseFlexibleNumber(s.second)))
+          ? parseFlexibleNumber(s.second)
+          : (displayFinalNum !== "" ? parseFlexibleNumber(displayFinalNum) : NaN);
+        if (!isNaN(effectiveForAvg)) {
+          totalFinalSum += effectiveForAvg;
           totalFinalCount++;
         }
+        if (calc.saee !== "" && !isNaN(parseFlexibleNumber(calc.saee))) {
+          totalSaeeSum += parseFlexibleNumber(calc.saee);
+          totalSaeeCount++;
+        }
+        const octCls = getGradeColorClass(s.oct, false);
+        const novCls = getGradeColorClass(s.nov, false);
+        const decCls = getGradeColorClass(s.dec, false);
+        const t1Cls = getGradeColorClass(calc.term1Avg, false);
+        const midCls = getGradeColorClass(s.mid, false);
+        const marCls = getGradeColorClass(s.mar, false);
+        const aprCls = getGradeColorClass(s.apr, false);
+        const t2Cls = getGradeColorClass(calc.term2Avg, false);
+        const saeeCls = getGradeColorClass(calc.saee, false);
+        const secCls = getGradeColorClass(s.second, false);
         rowsHtml += `<tr>
           <td><strong>${sub}</strong></td>
-          <td class="${getGradeColorClass(s.oct, false)}">${formatDisplayGradeArabic(s.oct)}</td>
-          <td class="${getGradeColorClass(s.nov, false)}">${formatDisplayGradeArabic(s.nov)}</td>
-          <td class="${getGradeColorClass(s.dec, false)}">${formatDisplayGradeArabic(s.dec)}</td>
-          <td class="${getGradeColorClass(calc.term1Avg, false)}">${formatDisplayGradeArabic(calc.term1Avg)}</td>
-          <td class="${getGradeColorClass(s.mid, false)}">${formatDisplayGradeArabic(s.mid)}</td>
-          <td class="${getGradeColorClass(s.mar, false)}">${formatDisplayGradeArabic(s.mar)}</td>
-          <td class="${getGradeColorClass(s.apr, false)}">${formatDisplayGradeArabic(s.apr)}</td>
-          <td class="${getGradeColorClass(calc.term2Avg, false)}">${formatDisplayGradeArabic(calc.term2Avg)}</td>
-          <td class="${getGradeColorClass(calc.saee, false)}">${formatDisplayGradeArabic(calc.saee)}</td>
-          <td>${finalCellHtml}</td>
-          <td class="${getGradeColorClass(s.second, false)}">${formatDisplayGradeArabic(s.second)}</td>
+          <td class="${octCls}">${formatDisplayGradeArabic(s.oct)}</td>
+          <td class="${novCls}">${formatDisplayGradeArabic(s.nov)}</td>
+          <td class="${decCls}">${formatDisplayGradeArabic(s.dec)}</td>
+          <td class="readonly-cell ${t1Cls}">${formatDisplayGradeArabic(calc.term1Avg)}</td>
+          <td class="${midCls}">${formatDisplayGradeArabic(s.mid)}</td>
+          <td class="${marCls}">${formatDisplayGradeArabic(s.mar)}</td>
+          <td class="${aprCls}">${formatDisplayGradeArabic(s.apr)}</td>
+          <td class="readonly-cell ${t2Cls}">${formatDisplayGradeArabic(calc.term2Avg)}</td>
+          <td class="readonly-cell ${saeeCls}">${formatDisplayGradeArabic(calc.saee)}</td>
+          <td class="readonly-cell">${finalCellHtml}</td>
+          <td class="${secCls}">${formatDisplayGradeArabic(s.second)}</td>
         </tr>`;
       });
-      const avgUpper = totalFinalCount > 0 ? (totalFinalSum / totalFinalCount).toFixed(1) : "-";
-      rowsHtml += `<tr class="total-summary-row">
-        <td colspan="10">المجموع والمعدل العام (من ١٠٠)</td>
-        <td>${totalFinalCount > 0 ? toArabicDigits(totalFinalSum) : "-"}</td>
-        <td>${avgUpper !== "-" ? toArabicDigits(avgUpper) : "-"}</td>
-      </tr>`;
     }
-    const logoHtml = appData.settings.logo ? `<img src="${appData.settings.logo}" alt="شعار المدرسة" />` : "";
-    const decisionControlHtml = (!isPublicView && isUpper56) ? `
-      <div class="card no-print" style="max-width:820px; margin:12px auto; background:#fef9e7; border-color:#f9e79f;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <div>
-            <strong style="color:#9a7d0a;">⚖️ درجات القرار (للخامس والسادس الابتدائي فقط):</strong>
-            <span style="font-size:12px; color:#5f6c7b; display:block;">
-              أدخل درجة القرار المطلوبة (مثال: ٥ أو ١٠) لتُطبّق تلقائياً على المواد الراسبة (حد أقصى مادتان) وتظهر الدرجة الجديدة فوق القديمة المشطوبة.
-            </span>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <input type="text" inputmode="decimal" id="customDecisionInput" class="decision-custom-input"
-              value="${st.decisionPoints ? toArabicDigits(st.decisionPoints) : ""}"
-              placeholder="مثال: ٥" oninput="enforceArabicGradeInput(this)" />
-            <button type="button" class="btn btn-warning btn-sm" onclick="applyCustomDecisionPointsToStudent('${st.id}')">تطبيق القرار</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="resetDecisionPointsForStudent('${st.id}')">إلغاء القرار</button>
-          </div>
-        </div>
-      </div>
-    ` : "";
+    const avgFinal = totalFinalCount ? (totalFinalSum / totalFinalCount).toFixed(1) : "-";
+    const avgSaee = totalSaeeCount ? (totalSaeeSum / totalSaeeCount).toFixed(1) : "-";
+    const summaryRowHtml = isLower
+      ? `<tr class="total-summary-row">
+          <td>المجموع / المعدل</td>
+          <td colspan="7">مجموع الدرجات النهائية: ${toArabicDigits(totalFinalSum)}</td>
+          <td colspan="1">المعدل: ${avgFinal !== "-" ? toArabicDigits(avgFinal) : "-"}</td>
+        </tr>`
+      : `<tr class="total-summary-row">
+          <td>المجموع / المعدل</td>
+          <td colspan="8">مجموع السعي: ${toArabicDigits(totalSaeeSum)} (معدل السعي: ${avgSaee !== "-" ? toArabicDigits(avgSaee) : "-"})</td>
+          <td colspan="3">المجموع النهائي: ${toArabicDigits(totalFinalSum)} | المعدل: ${avgFinal !== "-" ? toArabicDigits(avgFinal) : "-"}</td>
+        </tr>`;
+    const tableHeadHtml = isLower
+      ? `<tr>
+          <th>المادة</th><th>تشرين١</th><th>تشرين٢</th><th>كانون١</th>
+          <th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>نهاية السنة</th><th>الدور الثاني</th>
+        </tr>`
+      : `<tr>
+          <th>المادة</th><th>تشرين١</th><th>تشرين٢</th><th>كانون١</th><th>معدل فصل١</th>
+          <th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>معدل فصل٢</th>
+          <th>السعي</th><th>المجموع النهائي</th><th>الدور الثاني</th>
+        </tr>`;
+    const escapedName = student.name.replace(/'/g, "\\'");
+    const decisionControlHtml = (!isPublicView && isAuthenticated && isUpper56)
+      ? `<div class="actions-row no-print" style="background:#fef9e7; border:1px solid #f9e79f; padding:10px 12px; border-radius:10px; margin-top:12px;">
+          <label style="margin:0; color:#9a7d0a;">⚖️ درجة القرار (الخامس والسادس):</label>
+          <input type="text" inputmode="decimal" id="customDecisionInput" class="decision-custom-input" value="${currentDecisionPoints > 0 ? toArabicDigits(currentDecisionPoints) : ""}" placeholder="مثال: ٥" oninput="enforceArabicGradeInput(this)" />
+          <button type="button" class="btn btn-warning btn-sm" onclick="applyCustomDecisionPointsToStudent('${student.id}')">تطبيق القرار</button>
+          ${currentDecisionPoints > 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="resetDecisionPointsForStudent('${student.id}')">إلغاء القرار</button>` : ""}
+        </div>`
+      : "";
+    const adminNoteText = (appData.settings.adminNote || "").trim();
     container.innerHTML = `
-      ${decisionControlHtml}
       <div class="result-sheet">
         <div class="sheet-header">
           <div>
             <h2 style="margin:0; border:none; padding:0;">${appData.settings.schoolName}</h2>
-            <div style="font-size:13px; color:var(--muted);">بطاقة درجات التلميذ — العام الدراسي ${toArabicDigits(appData.settings.academicYear)}</div>
+            <div style="font-size:13px; color:var(--muted);">بطاقة درجات التلميذ — العام الدراسي: ${toArabicDigits(appData.settings.academicYear)}</div>
           </div>
-          ${logoHtml}
+          ${appData.settings.logo ? `<img src="${appData.settings.logo}" alt="شعار المدرسة" />` : ""}
         </div>
         <div class="student-meta">
-          <div><strong>اسم التلميذ:</strong> ${st.name}</div>
+          <div><strong>اسم التلميذ:</strong> ${student.name}</div>
           <div><strong>الصف والشعبة:</strong> ${cls ? cls.name : "-"}</div>
           <div><strong>النتيجة:</strong> <span class="badge ${outcome.badge}">${outcome.label}</span></div>
           <div>
             <span class="card-seq-field">
               <span>التسلسل:</span>
-              <span>${toArabicDigits(seqNum)}</span>
+              <span>${toArabicDigits(cardSeqNum)}</span>
             </span>
           </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              ${isLower
-                ? `<tr><th>المادة</th><th>تشرين١</th><th>تشرين٢</th><th>كانون١</th><th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>النهائية</th><th>الدور الثاني</th></tr>`
-                : `<tr><th>المادة</th><th>تشرين١</th><th>تشرين٢</th><th>كانون١</th><th>معدل ف١</th><th>نصف السنة</th><th>آذار</th><th>نيسان</th><th>معدل ف٢</th><th>السعي</th><th>النهائية</th><th>الدور الثاني</th></tr>`
-              }
-            </thead>
-            <tbody>${rowsHtml}</tbody>
+            <thead>${tableHeadHtml}</thead>
+            <tbody>${rowsHtml}${summaryRowHtml}</tbody>
           </table>
         </div>
+        ${decisionControlHtml}
         <div class="sheet-footer-row">
-          <div class="right-advisor-sig">
-            توقيع مرشد الصف: ${cls ? cls.advisor : "غير محدد"}
-          </div>
+          <div class="right-advisor-sig">مرشد الصف: ${cls ? cls.advisor : "غير محدد"}</div>
           <div class="admin-note-box">
             <strong>ملاحظة الإدارة:</strong>
-            <span>${adminNoteText}</span>
+            <span>${adminNoteText || "—"}</span>
           </div>
-          <div class="left-principal-sig">
-            توقيع مدير المدرسة: ${appData.settings.principalName || "إدارة المدرسة"}
-          </div>
+          <div class="left-principal-sig">مدير المدرسة: ${appData.settings.principalName || "إدارة المدرسة"}</div>
         </div>
         <div class="qr-box no-print">
-          <button class="btn btn-primary" onclick="printCardWithStudentName('${st.name.replace(/'/g, "\\'")}')">🖨️ طباعة / حفظ PDF</button>
-          <button class="btn btn-outline" onclick="copyParentLink('${st.id}')">🔗 نسخ رابط البطاقة</button>
+          <img src="${qrApiUrl}" alt="QR Code" width="120" height="120" />
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">امسح الرمز للوصول المباشر إلى النتيجة</div>
+          <div class="actions-row" style="justify-content:center;">
+            <button class="btn btn-primary" onclick="printCardWithStudentName('${escapedName}')">🖨️ طباعة / حفظ PDF</button>
+          </div>
         </div>
       </div>
     `;
   }
-  /* ==================== جدول الدروس اليومية + Gemini هيكلة الحصص ==================== */
-  function toggleGeminiSchedulePanel(forceState = null) {
-    const panel = document.getElementById("geminiSchedulePanel");
-    if (!panel) return;
-    const shouldOpen = forceState !== null ? forceState : panel.classList.contains("hidden");
-    if (shouldOpen) {
-      panel.classList.remove("hidden");
-      const inp = document.getElementById("geminiSchedulePromptInput");
-      if (inp) inp.focus();
-    } else {
-      panel.classList.add("hidden");
-    }
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `نسخة_احتياطية_نتائج_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير النسخة الاحتياطية ✅");
   }
-  function fillGeminiScheduleSample() {
-    const inp = document.getElementById("geminiSchedulePromptInput");
-    if (!inp) return;
-    inp.value = "يوم الاحد الصف الاول أ المادة الرياضيات والمعلم حسين ع عدد الحصص 6";
-    showToast("تم إدراج المثال في حقل Gemini ✅");
-  }
-  function matchDailyClassSlotFromText(text) {
-    const norm = normalizeArabicComparableName(text || "");
-    if (!norm) return null;
-    if (norm.includes("الاول") && (norm.endsWith(" ا") || norm.includes(" الاول ا") || norm.includes("1ا") || norm.includes("ا"))) {
-      if (norm.includes("ب")) return DAILY_CLASS_SLOTS.find(s => s.key === "first_b");
-      return DAILY_CLASS_SLOTS.find(s => s.key === "first_a");
-    }
-    if (norm.includes("الاول") && norm.includes("ب")) return DAILY_CLASS_SLOTS.find(s => s.key === "first_b");
-    if (norm.includes("الاول")) return DAILY_CLASS_SLOTS.find(s => s.key === "first_a");
-    if (norm.includes("الثاني")) return DAILY_CLASS_SLOTS.find(s => s.key === "second");
-    if (norm.includes("الثالث")) return DAILY_CLASS_SLOTS.find(s => s.key === "third");
-    if (norm.includes("الرابع") && norm.includes("ب")) return DAILY_CLASS_SLOTS.find(s => s.key === "fourth_b");
-    if (norm.includes("الرابع")) return DAILY_CLASS_SLOTS.find(s => s.key === "fourth_a");
-    if (norm.includes("الخامس")) return DAILY_CLASS_SLOTS.find(s => s.key === "fifth");
-    if (norm.includes("السادس") && norm.includes("ب")) return DAILY_CLASS_SLOTS.find(s => s.key === "sixth_b");
-    if (norm.includes("السادس")) return DAILY_CLASS_SLOTS.find(s => s.key === "sixth_a");
-    return null;
-  }
-  function matchDailyDayFromText(text) {
-    const norm = normalizeArabicComparableName(text || "");
-    if (norm.includes("الاحد")) return "الأحد";
-    if (norm.includes("الاثنين") || norm.includes("الاثنين")) return "الاثنين";
-    if (norm.includes("الثلاثاء") || norm.includes("الثلاثاء")) return "الثلاثاء";
-    if (norm.includes("الاربعاء")) return "الأربعاء";
-    if (norm.includes("الخميس")) return "الخميس";
-    return "";
-  }
-  function matchSubjectKeyFromText(text) {
-    const clean = (text || "").trim();
-    if (!clean) return "";
-    const shortName = getShortSubjectName(clean);
-    const knownShortValues = Object.values(SUBJECT_SHORT_MAP);
-    if (knownShortValues.includes(shortName)) return shortName;
-    const norm = normalizeArabicComparableName(clean);
-    if (norm.includes("رياضيات")) return "رياضيات";
-    if (norm.includes("اسلام")) return "إسلامية";
-    if (norm.includes("عرب") || norm.includes("قراء")) return "عربي";
-    if (norm.includes("انجليز") || norm.includes("انكليز")) return "E";
-    if (norm.includes("اجتماع") || norm.includes("تاريخ")) return "اجتماعيات";
-    if (norm.includes("علوم")) return "علوم";
-    if (norm.includes("اخلاق")) return "أخلاقية";
-    if (norm.includes("فني")) return "فنية";
-    if (norm.includes("رياض")) return "رياضة";
-    return shortName;
-  }
-  function matchTeacherIdFromText(teacherText, shortNamesMap) {
-    const clean = (teacherText || "").trim();
-    if (!clean) return "";
-    const eligible = getEligibleStaffForDailySchedule();
-    const normQuery = normalizeArabicComparableName(clean);
-    // مطابقة مباشرة مع الاسم المختصر
-    for (const [label, ids] of Object.entries(shortNamesMap.labelToIds || {})) {
-      if (normalizeArabicComparableName(label) === normQuery && ids.length > 0) {
-        return ids[0];
-      }
-    }
-    // مطابقة مع الاسم الكامل في الكادر
-    const exactStaff = eligible.find(m => normalizeArabicComparableName(m.name) === normQuery);
-    if (exactStaff) return exactStaff.id;
-    // مطابقة الاسم الأول + حرف الأب
-    const queryParts = normQuery.split(/\s+/).filter(Boolean);
-    if (queryParts.length >= 2) {
-      const qFirst = queryParts[0];
-      const qInit = queryParts[1].charAt(0);
-      const foundByInit = eligible.find(m => {
-        const mNorm = normalizeArabicComparableName((m.infoForm && m.infoForm.fullName) || m.name || "")
-          .replace(/^(ا\.|استاذ|الاستاذ|معلم|معلمه|معلم جامعي|معلمه جامعية)\s+/u, "");
-        const mParts = mNorm.split(/\s+/).filter(Boolean);
-        return mParts[0] === qFirst && mParts[1] && mParts[1].charAt(0) === qInit;
-      });
-      if (foundByInit) return foundByInit.id;
-    }
-    const partialStaff = eligible.find(m => normalizeArabicComparableName(m.name).includes(normQuery) || normQuery.includes(normalizeArabicComparableName(m.name)));
-    if (partialStaff) return partialStaff.id;
-    // إنشاء عضو كادر تلقائي إذا لم يكن موجوداً لكي يظهر في الجدول فوراً
-    const newId = "STF-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 90 + 10);
-    const newPin = String(Math.floor(3000 + Math.random() * 6000));
-    const displayName = clean.startsWith("أ.") || clean.startsWith("أستاذ") ? clean : `أ. ${clean}`;
-    appData.staff.push({
-      id: newId,
-      name: displayName,
-      pin: newPin,
-      cadreType: "ملاك",
-      cadreOrigin: "ملاك المدرسة",
-      secondmentSchool: "",
-      position: "معلم",
-      specialty: "",
-      subjects: [],
-      classIds: [],
-      infoForm: { fullName: displayName, customFields: [] }
-    });
-    return newId;
-  }
-  function parseGeminiScheduleEntries(rawText, shortNamesMap) {
-    const westernText = toWesternDigits(rawText || "");
-    const lines = westernText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const entries = [];
-    lines.forEach(line => {
-      const day = matchDailyDayFromText(line);
-      const slot = matchDailyClassSlotFromText(line);
-      const subMatch = line.match(/(?:المادة|مادة)\s+([^\s]+(?:\s+[^\s]+)?)(?=\s+(?:و?المعلم|و?المدرس|عدد|حصص|$))/u);
-      const teacherMatch = line.match(/(?:و?المعلم|و?المدرس|الاستاذ|استاذ)\s+(.+?)(?=\s+(?:عدد\s*الحصص|عدد|حصص|$))/u);
-      const countMatch = line.match(/(?:عدد\s*الحصص|عدد|حصص)\s*[:\-]?\s*(\d+)/u);
-      const subject = subMatch ? matchSubjectKeyFromText(subMatch[1]) : matchSubjectKeyFromText(line);
-      const teacherId = teacherMatch ? matchTeacherIdFromText(teacherMatch[1], shortNamesMap) : "";
-      const rawCount = countMatch ? parseInt(countMatch[1], 10) : 6;
-      const count = Math.max(1, Math.min(6, isNaN(rawCount) ? 6 : rawCount));
-      const targetDays = day ? [day] : [...DAILY_SCHEDULE_DAYS];
-      if (slot && subject) {
-        targetDays.forEach(d => {
-          entries.push({
-            day: d,
-            slotKey: slot.key,
-            slotLabel: slot.label,
-            subject,
-            teacherId,
-            count
-          });
-        });
-      }
-    });
-    return entries;
-  }
-  function applyGeminiScheduleStructuring() {
-    const promptEl = document.getElementById("geminiSchedulePromptInput");
-    const summaryEl = document.getElementById("geminiScheduleSummary");
-    const overwriteChk = document.getElementById("geminiOverwriteExistingChk");
-    if (!promptEl) return;
-    const rawPrompt = (promptEl.value || "").trim();
-    if (!rawPrompt) {
-      alert("يرجى إدخال نص الحصص أولاً (مثال: يوم الاحد الصف الاول أ المادة الرياضيات والمعلم حسين ع عدد الحصص 6).");
-      return;
-    }
-    appData.dailySchedule = sanitizeDailyScheduleState(appData.dailySchedule);
-    const shortMap = buildTeacherShortNamesMap(appData.staff || []);
-    const entries = parseGeminiScheduleEntries(rawPrompt, shortMap);
-    if (!entries.length) {
-      alert("لم يتم التعرف على صيغة الحصص. تأكد من ذكر الصف والمادة وعدد الحصص.");
-      return;
-    }
-    const overwrite = overwriteChk ? overwriteChk.checked : false;
-    if (overwrite) {
-      entries.forEach(ent => {
-        DAILY_SCHEDULE_LESSONS.forEach(lessonNum => {
-          appData.dailySchedule[ent.day][lessonNum][ent.slotKey] = { subject: "", teacherId: "" };
-        });
-      });
-    }
-    const reportLines = [];
-    let totalPlaced = 0;
-    let totalConflicts = 0;
-    entries.forEach(ent => {
-      let placedForEntry = 0;
-      let conflictForEntry = 0;
-      const daySchedule = appData.dailySchedule[ent.day];
-      // أولاً: محاولة وضع الحصص في الدروس الخالية بدون تعارض للمعلم
-      for (let lessonNum = 1; lessonNum <= 6 && placedForEntry < ent.count; lessonNum++) {
-        const cell = daySchedule[lessonNum][ent.slotKey];
-        const hasTeacherConflict = ent.teacherId
-          ? DAILY_CLASS_SLOTS.some(s => s.key !== ent.slotKey && daySchedule[lessonNum][s.key] && daySchedule[lessonNum][s.key].teacherId === ent.teacherId)
-          : false;
-        if (!cell.subject && !hasTeacherConflict) {
-          cell.subject = ent.subject;
-          cell.teacherId = ent.teacherId;
-          placedForEntry++;
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const valid = sanitizeIncomingData(parsed);
+        if (!valid) {
+          alert("ملف النسخة الاحتياطية غير صالح.");
+          return;
         }
+        appData = valid;
+        persistData();
+        renderSettingsUI();
+        populateClassSelects();
+        renderStudentsList();
+        renderStaffManagementUI();
+        showToast("تم استيراد النسخة الاحتياطية ومزامنتها سحابياً ✅");
+      } catch (err) {
+        alert("تعذر قراءة ملف النسخة الاحتياطية.");
       }
-      // ثانياً: إذا بقي عدد من الحصص ولم يجد خانة فارغة بدون تعارض، إكمال الدروس الستة مع تسجيل التعارض
-      for (let lessonNum = 1; lessonNum <= 6 && placedForEntry < ent.count; lessonNum++) {
-        const cell = daySchedule[lessonNum][ent.slotKey];
-        if (!cell.subject || cell.subject === ent.subject) {
-          const hasTeacherConflict = ent.teacherId
-            ? DAILY_CLASS_SLOTS.some(s => s.key !== ent.slotKey && daySchedule[lessonNum][s.key] && daySchedule[lessonNum][s.key].teacherId === ent.teacherId)
-            : false;
-          if (hasTeacherConflict) conflictForEntry++;
-          cell.subject = ent.subject;
-          cell.teacherId = ent.teacherId;
-          placedForEntry++;
-        }
-      }
-      totalPlaced += placedForEntry;
-      totalConflicts += conflictForEntry;
-      const staffObj = (appData.staff || []).find(m => m.id === ent.teacherId);
-      const teacherName = staffObj ? staffObj.name : "غير محدد";
-      reportLines.push(
-        `• ${ent.day} | ${ent.slotLabel} | ${ent.subject} | ${teacherName}: تم توزيع ${toArabicDigits(placedForEntry)} من أصل ${toArabicDigits(ent.count)} حصص` +
-        (conflictForEntry ? ` (تنبيه: ${toArabicDigits(conflictForEntry)} تعارض)` : "")
-      );
-    });
-    persistData();
-    renderDailyScheduleTable();
-    if (summaryEl) {
-      summaryEl.textContent =
-        `✨ تم الهيكلة بواسطة Gemini (إجمالي الحصص الموزعة: ${toArabicDigits(totalPlaced)}):\n` +
-        reportLines.join("\n");
-      summaryEl.classList.remove("hidden");
-    }
-    showToast(`✨ تم هيكلة وتوزيع الحصص في الجدول اليومي وحفظها سحابياً`);
+    };
+    reader.readAsText(file);
   }
-  function getDailySubjectOptions(currentVal) {
-    const baseOpts = ["", "إسلامية", "عربي", "E", "رياضيات", "اجتماعيات", "علوم", "أخلاقية", "فنية", "رياضة"];
-    const opts = [...baseOpts];
-    if (currentVal && !opts.includes(currentVal)) opts.push(currentVal);
-    return opts;
-  }
-  function detectDailyScheduleConflicts(scheduleState, shortNamesMap) {
-    const conflictsByCell = new Set();
+  /* ==================== جدول الدروس اليومية + هيكلة Gemini ==================== */
+  function getDailyScheduleConflicts() {
+    const schedule = sanitizeDailyScheduleState(appData.dailySchedule);
+    const conflictMap = {};
     const conflictMessages = [];
     DAILY_SCHEDULE_DAYS.forEach(day => {
       DAILY_SCHEDULE_LESSONS.forEach(lessonNum => {
         const teacherUsage = {};
         DAILY_CLASS_SLOTS.forEach(slot => {
-          const cell = (scheduleState[day] && scheduleState[day][lessonNum] && scheduleState[day][lessonNum][slot.key]) || { subject: "", teacherId: "" };
-          if (cell.teacherId) {
-            if (!teacherUsage[cell.teacherId]) teacherUsage[cell.teacherId] = [];
-            teacherUsage[cell.teacherId].push(slot);
-          }
+          const cell = schedule[day][lessonNum][slot.key] || { subject: "", teacherId: "" };
+          const tid = (cell.teacherId || "").trim();
+          if (!tid) return;
+          if (!teacherUsage[tid]) teacherUsage[tid] = [];
+          teacherUsage[tid].push(slot);
         });
-        Object.entries(teacherUsage).forEach(([tId, slots]) => {
-          if (slots.length > 1) {
-            const tLabel = shortNamesMap.mapById[tId] || tId;
-            const classNames = slots.map(s => s.label).join(" و ");
-            conflictMessages.push(`${day} — الدرس ${toArabicDigits(lessonNum)}: المعلم (${tLabel}) مكرر في (${classNames})`);
-            slots.forEach(s => conflictsByCell.add(`${day}|${lessonNum}|${s.key}`));
+        Object.keys(teacherUsage).forEach(tid => {
+          const slotsUsed = teacherUsage[tid];
+          if (slotsUsed.length > 1) {
+            const member = (appData.staff || []).find(m => m.id === tid);
+            const tName = member ? member.name : tid;
+            const classNames = slotsUsed.map(s => s.label).join(" و ");
+            conflictMessages.push(`${day} — الدرس ${toArabicDigits(lessonNum)}: المعلم (${tName}) مسند في (${classNames}) بنفس الوقت.`);
+            slotsUsed.forEach(s => {
+              const key = `${day}|${lessonNum}|${s.key}`;
+              if (!conflictMap[key]) conflictMap[key] = [];
+              conflictMap[key].push(`تعارض مع ${classNames.replace(s.label, "").replace(/^\s*و\s*|\s*و\s*$/g, "") || "شعبة أخرى"}`);
+            });
           }
         });
       });
     });
-    return { conflictsByCell, conflictMessages };
+    return { conflictMap, conflictMessages };
   }
-  function renderDailyScheduleTable() {
-    const wrap = document.getElementById("dailyScheduleTableWrap");
-    const banner = document.getElementById("dailyConflictBanner");
-    const editBtn = document.getElementById("toggleDailyEditBtn");
-    if (!wrap) return;
-    appData.dailySchedule = sanitizeDailyScheduleState(appData.dailySchedule);
-    const shortMap = buildTeacherShortNamesMap(appData.staff || []);
-    const { conflictsByCell, conflictMessages } = detectDailyScheduleConflicts(appData.dailySchedule, shortMap);
-    if (banner) {
-      if (conflictMessages.length > 0) {
-        banner.innerHTML = `⚠️ تنبيه تعارض حصص المعلمين: ${conflictMessages.join(" | ")}`;
-        banner.classList.remove("hidden");
-      } else {
-        banner.innerHTML = "";
-        banner.classList.add("hidden");
-      }
-    }
-    if (editBtn) {
-      editBtn.textContent = isDailyScheduleEditing ? "🔒 قفل الجدول" : "🔓 فتح التعديل";
-    }
-    const disabledAttr = isDailyScheduleEditing ? "" : "disabled";
-    const lockedCls = isDailyScheduleEditing ? "" : "locked-cell";
-    let html = `<table class="daily-excel-table"><thead>`;
-    html += `<tr>`;
-    html += `<th rowspan="2" class="day-col-th"><span class="rotated-vertical-word">اليوم</span></th>`;
-    html += `<th rowspan="2" class="lesson-col-th"><span class="rotated-vertical-word">الدرس</span></th>`;
-    DAILY_CLASS_SLOTS.forEach(slot => {
-      html += `<th colspan="2" class="class-merged-th">${slot.label}</th>`;
-    });
-    html += `</tr><tr>`;
-    DAILY_CLASS_SLOTS.forEach(() => {
-      html += `<th class="sub-col-th">المادة</th><th class="teacher-col-th">المعلم</th>`;
-    });
-    html += `</tr></thead><tbody>`;
-    DAILY_SCHEDULE_DAYS.forEach(day => {
-      DAILY_SCHEDULE_LESSONS.forEach((lessonNum, lessonIdx) => {
-        const isLastLessonOfDay = lessonIdx === DAILY_SCHEDULE_LESSONS.length - 1;
-        html += `<tr class="${isLastLessonOfDay ? "day-group-end" : ""}">`;
-        if (lessonIdx === 0) {
-          html += `<td rowspan="${DAILY_SCHEDULE_LESSONS.length}" class="day-merged-cell"><span class="rotated-vertical-word">${day}</span></td>`;
-        }
-        html += `<td class="lesson-num-cell">${toArabicDigits(lessonNum)}</td>`;
-        DAILY_CLASS_SLOTS.forEach(slot => {
-          const cell = appData.dailySchedule[day][lessonNum][slot.key] || { subject: "", teacherId: "" };
-          const isConflict = conflictsByCell.has(`${day}|${lessonNum}|${slot.key}`);
-          const conflictCls = isConflict ? "conflict-cell" : "";
-          const subOpts = getDailySubjectOptions(cell.subject).map(opt => {
-            const sel = opt === cell.subject ? "selected" : "";
-            return `<option value="${opt}" ${sel}>${opt || "—"}</option>`;
-          }).join("");
-          const teacherOpts = [`<option value="">—</option>`]
-            .concat(shortMap.items.map(item => {
-              const shortLabel = shortMap.mapById[item.id] || item.fullName;
-              const sel = item.id === cell.teacherId ? "selected" : "";
-              return `<option value="${item.id}" ${sel} title="${item.fullName}">${shortLabel}</option>`;
-            }))
-            .join("");
-          html += `
-            <td>
-              <select class="daily-cell-select ${conflictCls} ${lockedCls}" ${disabledAttr}
-                onchange="updateDailyScheduleCell('${day}', ${lessonNum}, '${slot.key}', 'subject', this.value)">
-                ${subOpts}
-              </select>
-            </td>
-            <td>
-              <select class="daily-cell-select teacher-select ${conflictCls} ${lockedCls}" ${disabledAttr}
-                onchange="updateDailyScheduleCell('${day}', ${lessonNum}, '${slot.key}', 'teacherId', this.value)">
-                ${teacherOpts}
-              </select>
-              ${isConflict ? `<span class="conflict-flag">تعارض</span>` : ""}
-            </td>
-          `;
-        });
-        html += `</tr>`;
-      });
-    });
-    html += `</tbody></table>`;
-    wrap.innerHTML = html;
-  }
-  function updateDailyScheduleCell(day, lessonNum, slotKey, prop, value) {
+  function updateDailyCell(day, lessonNum, slotKey, field, value) {
     if (!isDailyScheduleEditing) return;
     appData.dailySchedule = sanitizeDailyScheduleState(appData.dailySchedule);
-    appData.dailySchedule[day][lessonNum][slotKey][prop] = value;
+    const cell = appData.dailySchedule[day][lessonNum][slotKey];
+    if (field === "subject") {
+      cell.subject = value;
+    } else if (field === "teacherId") {
+      cell.teacherId = value;
+    }
     persistData();
     renderDailyScheduleTable();
   }
@@ -5834,147 +5579,488 @@
   function toggleDailyScheduleEditMode() {
     isDailyScheduleEditing = !isDailyScheduleEditing;
     renderDailyScheduleTable();
-    showToast(isDailyScheduleEditing ? "تم فتح الجدول للتعديل 🔓" : "تم قفل الجدول 🔒");
+    showToast(isDailyScheduleEditing ? "تم فتح الجدول للتعديل ✅" : "تم قفل الجدول لحمايته من التعديل 🔒");
   }
   function clearDailySchedule() {
-    if (!confirm("هل أنت متأكد من مسح جميع حصص جدول الدروس اليومية؟")) return;
+    if (!confirm("هل أنت متأكد من مسح جميع محتويات جدول الدروس اليومية؟")) return;
     appData.dailySchedule = createEmptyDailyScheduleState();
     persistData();
     renderDailyScheduleTable();
     showToast("تم مسح جدول الدروس اليومية ✅");
   }
-  function matchSubjectFromScheduleText(rawText) {
-    const clean = (rawText || "").trim();
-    if (!clean) return "";
-    const shortVal = getShortSubjectName(clean);
-    const knownShort = ["إسلامية", "عربي", "E", "رياضيات", "اجتماعيات", "علوم", "أخلاقية", "فنية", "رياضة"];
-    if (knownShort.includes(shortVal)) return shortVal;
+  function toggleGeminiSchedulePanel(forceState = null) {
+    const panel = document.getElementById("geminiSchedulePanel");
+    if (!panel) return;
+    const shouldOpen = forceState !== null ? forceState : panel.classList.contains("hidden");
+    if (shouldOpen) {
+      panel.classList.remove("hidden");
+      document.getElementById("geminiSchedulePromptInput").focus();
+    } else {
+      panel.classList.add("hidden");
+    }
+  }
+  function fillGeminiScheduleSample() {
+    const ta = document.getElementById("geminiSchedulePromptInput");
+    if (!ta) return;
+    ta.value = [
+      "الأول أ ، الماده: إسلامية ، عدد الحصص في الاسبوع 2 حصه ، معلم الماده: شروق",
+      "يوم الاحد الصف الاول أ المادة الرياضيات والمعلم حسين ع عدد الحصص 6",
+      "الاثنين الصف السادس أ المادة العلوم والمعلم أحمد ك عدد الحصص 5"
+    ].join("\n");
+  }
+  function matchDailyClassSlotKey(text) {
+    const norm = normalizeArabicComparableName(toWesternDigits(text || ""))
+      .replace(/الصف/g, "")
+      .replace(/شعبه/g, "")
+      .replace(/الابتدائي/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!norm) return "";
+    if (/(?:^|\s)(?:1|ا|اول)\s*(?:ا|أ)?(?:\s|$)/.test(norm) || norm.includes("الاول ا") || norm.includes("الاول أ")) {
+      if (/\bب\b/.test(norm)) return "first_b";
+      return "first_a";
+    }
+    if (norm.includes("اول ب") || norm.includes("1 ب")) return "first_b";
+    if (norm.includes("ثاني") || norm.includes("الثاني") || /\b2\b/.test(norm)) return "second";
+    if (norm.includes("ثالث") || norm.includes("الثالث") || /\b3\b/.test(norm)) return "third";
+    if (norm.includes("رابع ب") || norm.includes("4 ب")) return "fourth_b";
+    if (norm.includes("رابع") || norm.includes("الرابع") || /\b4\b/.test(norm)) return "fourth_a";
+    if (norm.includes("خامس") || norm.includes("الخامس") || /\b5\b/.test(norm)) return "fifth";
+    if (norm.includes("سادس ب") || norm.includes("6 ب")) return "sixth_b";
+    if (norm.includes("سادس") || norm.includes("السادس") || /\b6\b/.test(norm)) return "sixth_a";
     return "";
   }
-  function matchTeacherIdFromScheduleText(rawText, shortNamesMap) {
-    const clean = (rawText || "").trim();
+  function matchDailyDayName(text) {
+    const norm = normalizeArabicComparableName(text || "");
+    if (norm.includes("الاحد") || /\bاحد\b/.test(norm)) return "الأحد";
+    if (norm.includes("الاثنين") || norm.includes("اثنين")) return "الاثنين";
+    if (norm.includes("الثلاثاء") || norm.includes("ثلاثاء")) return "الثلاثاء";
+    if (norm.includes("الاربعاء") || norm.includes("اربعاء")) return "الأربعاء";
+    if (norm.includes("الخميس") || norm.includes("خميس")) return "الخميس";
+    return "";
+  }
+  function matchShortSubjectFromText(text) {
+    const clean = (text || "").trim();
+    if (!clean) return "";
+    const mapped = getShortSubjectName(clean);
+    const knownShorts = ["إسلامية", "عربي", "E", "رياضيات", "اجتماعيات", "علوم", "أخلاقية", "فنية", "رياضة"];
+    if (knownShorts.includes(mapped)) return mapped;
+    const norm = normalizeArabicComparableName(clean);
+    if (norm.includes("اسلام")) return "إسلامية";
+    if (norm.includes("عرب") || norm.includes("قراء")) return "عربي";
+    if (norm.includes("انجليز") || norm.includes("انكليز") || /\be\b/i.test(clean)) return "E";
+    if (norm.includes("رياضيات")) return "رياضيات";
+    if (norm.includes("اجتماع") || norm.includes("تاريخ")) return "اجتماعيات";
+    if (norm.includes("علوم")) return "علوم";
+    if (norm.includes("اخلاق")) return "أخلاقية";
+    if (norm.includes("فني")) return "فنية";
+    if (norm.includes("رياض")) return "رياضة";
+    return clean;
+  }
+  function matchTeacherIdFromText(text, staffShortMap) {
+    const clean = (text || "").trim();
     if (!clean) return "";
     const norm = normalizeArabicComparableName(clean);
-    for (const [label, ids] of Object.entries(shortNamesMap.labelToIds || {})) {
-      if (normalizeArabicComparableName(label) === norm && ids.length > 0) return ids[0];
+    for (const item of staffShortMap.items) {
+      const shortLabel = staffShortMap.mapById[item.id] || "";
+      if (shortLabel && normalizeArabicComparableName(shortLabel) === norm) return item.id;
+      if (normalizeArabicComparableName(item.fullName) === norm) return item.id;
+      if (normalizeArabicComparableName(item.firstName) === norm) return item.id;
     }
-    const eligible = getEligibleStaffForDailySchedule();
-    const found = eligible.find(m => normalizeArabicComparableName(m.name) === norm || normalizeArabicComparableName(m.name).includes(norm));
-    return found ? found.id : "";
+    const tokens = norm.split(/\s+/).filter(Boolean);
+    if (tokens.length >= 1) {
+      for (const item of staffShortMap.items) {
+        const fullNorm = normalizeArabicComparableName(item.fullName);
+        if (tokens.every(t => fullNorm.includes(t))) return item.id;
+      }
+    }
+    return "";
   }
-  function distributeImportedScheduleRowsIntoGrid(rows, shortNamesMap) {
-    const nextSchedule = createEmptyDailyScheduleState();
-    let appliedCount = 0;
-    let currentDay = "";
-    (rows || []).forEach(row => {
-      if (!Array.isArray(row) || row.length === 0) return;
-      const cells = row.map(c => String(c || "").trim());
-      const firstCellNorm = normalizeArabicComparableName(cells[0] || "");
-      const matchedDay = DAILY_SCHEDULE_DAYS.find(d => normalizeArabicComparableName(d) === firstCellNorm || firstCellNorm.includes(normalizeArabicComparableName(d)));
-      let lessonNum = 0;
-      let startColIdx = 0;
-      if (matchedDay) {
-        currentDay = matchedDay;
-        const secondWestern = parseInt(toWesternDigits(cells[1] || ""), 10);
-        if (DAILY_SCHEDULE_LESSONS.includes(secondWestern)) {
-          lessonNum = secondWestern;
-          startColIdx = 2;
-        }
-      } else if (currentDay) {
-        const firstWestern = parseInt(toWesternDigits(cells[0] || ""), 10);
-        if (DAILY_SCHEDULE_LESSONS.includes(firstWestern)) {
-          lessonNum = firstWestern;
-          startColIdx = 1;
+  function ensureStaffMemberForScheduleTeacher(rawTeacherName) {
+    const cleanName = (rawTeacherName || "").trim();
+    if (!cleanName) return "";
+    const existing = (appData.staff || []).find(m =>
+      normalizeArabicComparableName(m.name) === normalizeArabicComparableName(cleanName) ||
+      normalizeArabicComparableName(m.name).includes(normalizeArabicComparableName(cleanName))
+    );
+    if (existing) return existing.id;
+    const newId = "STF-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 90 + 10);
+    const pin = String(Math.floor(3000 + Math.random() * 6000));
+    appData.staff.push({
+      id: newId,
+      name: cleanName,
+      pin,
+      cadreType: "ملاك",
+      cadreOrigin: "ملاك المدرسة",
+      secondmentSchool: "",
+      position: "معلم",
+      specialty: "",
+      subjects: [],
+      classIds: [],
+      infoForm: {
+        fullName: cleanName,
+        cadreType: "ملاك",
+        cadreOrigin: "ملاك المدرسة",
+        position: "معلم",
+        customFields: []
+      }
+    });
+    return newId;
+  }
+  function parseGeminiScheduleEntries(rawText, staffShortMap) {
+    const lines = (rawText || "")
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+    const entries = [];
+    lines.forEach(line => {
+      const westernLine = toWesternDigits(line);
+      const segments = westernLine.split(/[،,؛;]+/).map(s => s.trim()).filter(Boolean);
+
+      let slotKey = "";
+      if (segments.length > 0) {
+        slotKey = matchDailyClassSlotKey(segments[0]);
+      }
+      if (!slotKey) {
+        slotKey = matchDailyClassSlotKey(westernLine);
+      }
+
+      const day = matchDailyDayName(westernLine);
+
+      let subject = "";
+      const subMatch = westernLine.match(/(?:المادة|الماده)\s*[:\-]?\s*([^\s،,؛;]+(?:\s+(?:الإسلامية|الاسلامية|العربية|الإنجليزية|الانجليزية|الأخلاقية|الاخلاقية|الفنية|الرياضية))?)/i);
+      if (subMatch && subMatch[1]) {
+        subject = matchShortSubjectFromText(subMatch[1].replace(/(?:عدد|معلم|المعلم|حصص|حصة|حصه).*$/i, "").trim());
+      }
+      if (!subject) {
+        subject = matchShortSubjectFromText(westernLine);
+      }
+
+      let teacherId = "";
+      let rawTeacherName = "";
+      const teacherMatch = westernLine.match(/(?:معلم\s*(?:المادة|الماده)?|المعلم|المدرس|المدرسة|المعلمة)\s*[:\-]?\s*(.+?)(?=(?:\s*(?:،|,|؛;|عدد\s*الحصص|في\s*الاسبوع|في\s*الأسبوع)|$))/i);
+      if (teacherMatch && teacherMatch[1]) {
+        rawTeacherName = teacherMatch[1].replace(/\s*(?:عدد\s*الحصص|في\s*الاسبوع|في\s*الأسبوع).*$/i, "").trim();
+        teacherId = matchTeacherIdFromText(rawTeacherName, staffShortMap);
+        if (!teacherId && rawTeacherName) {
+          teacherId = ensureStaffMemberForScheduleTeacher(rawTeacherName);
         }
       }
-      if (!currentDay || !lessonNum) return;
-      DAILY_CLASS_SLOTS.forEach((slot, sIdx) => {
-        const cSub = cells[startColIdx + sIdx * 2] || "";
-        const cTeacher = cells[startColIdx + sIdx * 2 + 1] || "";
-        const subKey = matchSubjectFromScheduleText(cSub);
-        const tId = matchTeacherIdFromScheduleText(cTeacher, shortNamesMap);
-        if (subKey || tId) {
-          nextSchedule[currentDay][lessonNum][slot.key] = { subject: subKey, teacherId: tId };
-          appliedCount++;
-        }
-      });
+
+      let count = 1;
+      const countMatch = westernLine.match(/(?:عدد\s*الحصص(?:\s*في\s*(?:الاسبوع|الأسبوع))?|حصص(?:\s*في\s*(?:الاسبوع|الأسبوع))?|حصة|حصه)\s*[:\-]?\s*(\d+)/i);
+      if (countMatch && countMatch[1]) {
+        count = Math.max(1, Math.min(30, parseInt(countMatch[1], 10) || 1));
+      }
+
+      const isWeeklyDistribution = !day && /(?:في\s*(?:الاسبوع|الأسبوع)|اسبوعيا|أسبوعيا)/i.test(westernLine);
+
+      if (slotKey && (subject || teacherId)) {
+        entries.push({
+          slotKey,
+          day,
+          subject,
+          teacherId,
+          rawTeacherName,
+          count,
+          isWeeklyDistribution,
+          rawLine: line
+        });
+      }
     });
-    return { nextSchedule, appliedCount };
+    return entries;
   }
-  async function handleImportDailyScheduleFromFile(event) {
+  function applyGeminiScheduleStructuring() {
+    const promptEl = document.getElementById("geminiSchedulePromptInput");
+    const overwriteChk = document.getElementById("geminiOverwriteExistingChk");
+    const summaryEl = document.getElementById("geminiScheduleSummary");
+    const rawText = (promptEl ? promptEl.value : "").trim();
+    if (!rawText) {
+      alert("يرجى إدخال نص هيكلة الحصص أولاً.");
+      return;
+    }
+    appData.dailySchedule = sanitizeDailyScheduleState(appData.dailySchedule);
+    let staffShortMap = buildTeacherShortNamesMap(appData.staff);
+    const entries = parseGeminiScheduleEntries(rawText, staffShortMap);
+    if (!entries.length) {
+      alert("لم يتم التعرف على أي صف أو مادة أو معلم في النص المدخل. تأكد من الصيغة.");
+      return;
+    }
+    staffShortMap = buildTeacherShortNamesMap(appData.staff);
+
+    const overwrite = overwriteChk ? overwriteChk.checked : false;
+    if (overwrite) {
+      const targetSlots = new Set(entries.map(e => e.slotKey));
+      const targetDays = new Set(entries.filter(e => e.day).map(e => e.day));
+      DAILY_SCHEDULE_DAYS.forEach(d => {
+        if (targetDays.size > 0 && !targetDays.has(d)) return;
+        DAILY_SCHEDULE_LESSONS.forEach(l => {
+          targetSlots.forEach(sk => {
+            appData.dailySchedule[d][l][sk] = { subject: "", teacherId: "" };
+          });
+        });
+      });
+    }
+
+    let placedCount = 0;
+    let skippedCount = 0;
+    const summaryLines = [];
+
+    const isTeacherBusyAt = (day, lessonNum, teacherId, ignoreSlotKey = "") => {
+      if (!teacherId) return false;
+      return DAILY_CLASS_SLOTS.some(s => {
+        if (s.key === ignoreSlotKey) return false;
+        const c = appData.dailySchedule[day][lessonNum][s.key];
+        return c && c.teacherId === teacherId;
+      });
+    };
+
+    const classHasSubjectOnDay = (day, slotKey, subject) => {
+      if (!subject) return false;
+      return DAILY_SCHEDULE_LESSONS.some(l => {
+        const c = appData.dailySchedule[day][l][slotKey];
+        return c && c.subject === subject;
+      });
+    };
+
+    entries.forEach(ent => {
+      const slotInfo = DAILY_CLASS_SLOTS.find(s => s.key === ent.slotKey);
+      const slotLabel = slotInfo ? slotInfo.label : ent.slotKey;
+      const teacherDisplay = ent.rawTeacherName || (staffShortMap.mapById[ent.teacherId] || "بدون معلم");
+
+      if (ent.day) {
+        let placedForEntry = 0;
+        for (let l = 1; l <= 6 && placedForEntry < ent.count; l++) {
+          const cell = appData.dailySchedule[ent.day][l][ent.slotKey];
+          const isEmpty = !cell.subject && !cell.teacherId;
+          if (!isEmpty && !overwrite) continue;
+          if (isTeacherBusyAt(ent.day, l, ent.teacherId, ent.slotKey)) continue;
+          cell.subject = ent.subject || cell.subject;
+          cell.teacherId = ent.teacherId || cell.teacherId;
+          placedForEntry++;
+          placedCount++;
+        }
+        summaryLines.push(`• ${slotLabel} — ${ent.subject} (${teacherDisplay}): تم توزيع ${toArabicDigits(placedForEntry)} من أصل ${toArabicDigits(ent.count)} حصص في يوم ${ent.day}.`);
+        if (placedForEntry < ent.count) skippedCount += (ent.count - placedForEntry);
+        return;
+      }
+
+      // توزيع أسبوعي: توزيع الحصص على أيام مختلفة (حصة واحدة في كل يوم قدر الإمكان، مثل الأحد والثلاثاء لمادتين)
+      const dayOrder = ["الأحد", "الثلاثاء", "الخميس", "الاثنين", "الأربعاء"];
+      const usedDays = [];
+      let remaining = ent.count;
+
+      // الجولة الأولى: حصة واحدة في يوم مختلف لكل حصة
+      for (const d of dayOrder) {
+        if (remaining <= 0) break;
+        if (classHasSubjectOnDay(d, ent.slotKey, ent.subject)) continue;
+        let chosenLesson = 0;
+        for (const l of DAILY_SCHEDULE_LESSONS) {
+          const cell = appData.dailySchedule[d][l][ent.slotKey];
+          const isEmpty = !cell.subject && !cell.teacherId;
+          if (!isEmpty && !overwrite) continue;
+          if (isTeacherBusyAt(d, l, ent.teacherId, ent.slotKey)) continue;
+          chosenLesson = l;
+          break;
+        }
+        if (chosenLesson > 0) {
+          appData.dailySchedule[d][chosenLesson][ent.slotKey] = {
+            subject: ent.subject || "",
+            teacherId: ent.teacherId || ""
+          };
+          usedDays.push(`${d} (درس ${toArabicDigits(chosenLesson)})`);
+          remaining--;
+          placedCount++;
+        }
+      }
+
+      // الجولة الثانية (فقط إذا تبقى حصص أكثر من عدد الأيام)
+      if (remaining > 0) {
+        for (const d of dayOrder) {
+          if (remaining <= 0) break;
+          for (const l of DAILY_SCHEDULE_LESSONS) {
+            if (remaining <= 0) break;
+            const cell = appData.dailySchedule[d][l][ent.slotKey];
+            const isEmpty = !cell.subject && !cell.teacherId;
+            if (!isEmpty && !overwrite) continue;
+            if (isTeacherBusyAt(d, l, ent.teacherId, ent.slotKey)) continue;
+            cell.subject = ent.subject || "";
+            cell.teacherId = ent.teacherId || "";
+            usedDays.push(`${d} (درس ${toArabicDigits(l)})`);
+            remaining--;
+            placedCount++;
+          }
+        }
+      }
+
+      const placedTotal = ent.count - remaining;
+      skippedCount += remaining;
+      summaryLines.push(`• ${slotLabel} — ${ent.subject} (${teacherDisplay}): تم توزيع ${toArabicDigits(placedTotal)} من ${toArabicDigits(ent.count)} حصص على: ${usedDays.join(" ، ") || "لا يوجد شاغر"}.`);
+    });
+
+    persistData();
+    renderDailyScheduleTable();
+    renderStaffTable();
+    populateTeacherInfoSelect();
+    if (summaryEl) {
+      summaryEl.classList.remove("hidden");
+      summaryEl.textContent = `تمت الهيكلة: تم توزيع (${toArabicDigits(placedCount)}) حصة بنجاح${skippedCount ? ` (وتعذر تسكين ${toArabicDigits(skippedCount)} حصة بسبب التعارض أو امتلاء الخانات)` : ""}.\n` + summaryLines.join("\n");
+    }
+    showToast(`تمت هيكلة وتوزيع (${toArabicDigits(placedCount)}) حصة بنجاح ✅`);
+  }
+  function handleImportDailyScheduleFromFile(event) {
     const file = event.target.files && event.target.files[0];
     event.target.value = "";
     if (!file) return;
-    try {
-      const { tables, rawText } = await extractTextAndTablesFromFile(file, "⏳ جاري قراءة جدول الدروس من الملف...");
-      const shortMap = buildTeacherShortNamesMap(appData.staff || []);
-      let bestResult = { nextSchedule: null, appliedCount: 0 };
-      for (const tbl of tables) {
-        const res = distributeImportedScheduleRowsIntoGrid(tbl, shortMap);
-        if (res.appliedCount > bestResult.appliedCount) bestResult = res;
-      }
-      // إذا كان النص يحتوي على قيود حصص مثل Gemini، نطبقها أيضاً
-      if (bestResult.appliedCount === 0 && rawText) {
-        const promptEntries = parseGeminiScheduleEntries(rawText, shortMap);
-        if (promptEntries.length > 0) {
-          document.getElementById("geminiSchedulePromptInput").value = rawText;
-          toggleGeminiSchedulePanel(true);
-          applyGeminiScheduleStructuring();
+    extractTextAndTablesFromFile(file, "⏳ جاري قراءة جدول الحصص من الملف...")
+      .then(({ tables, rawText }) => {
+        const lines = [];
+        (tables || []).forEach(tbl => {
+          (tbl || []).forEach(row => {
+            const joined = (row || []).map(c => String(c || "").trim()).filter(Boolean).join(" ، ");
+            if (joined) lines.push(joined);
+          });
+        });
+        const combinedText = lines.length ? lines.join("\n") : (rawText || "");
+        if (!combinedText.trim()) {
+          alert("لم يتم العثور على بيانات واضحة في الملف المختار.");
           return;
         }
-      }
-      if (!bestResult.nextSchedule || bestResult.appliedCount === 0) {
-        alert("لم يتم التعرف على حصص منظمة في الملف المختار.");
-        return;
-      }
-      appData.dailySchedule = bestResult.nextSchedule;
-      persistData();
-      renderDailyScheduleTable();
-      showToast(`✅ تم توزيع (${toArabicDigits(bestResult.appliedCount)}) حصة في الجدول اليومي تلقائياً.`);
-    } catch (err) {
-      alert("تعذر قراءة ملف جدول الدروس.");
+        const panel = document.getElementById("geminiSchedulePanel");
+        if (panel) panel.classList.remove("hidden");
+        const ta = document.getElementById("geminiSchedulePromptInput");
+        if (ta) ta.value = combinedText;
+        applyGeminiScheduleStructuring();
+      })
+      .catch(() => {
+        alert("تعذر قراءة الملف المختار.");
+      });
+  }
+  function renderDailyScheduleTable() {
+    const wrap = document.getElementById("dailyScheduleTableWrap");
+    const banner = document.getElementById("dailyConflictBanner");
+    const editBtn = document.getElementById("toggleDailyEditBtn");
+    if (!wrap) return;
+    if (editBtn) {
+      editBtn.textContent = isDailyScheduleEditing ? "🔒 قفل الجدول" : "🔓 فتح التعديل";
     }
+    appData.dailySchedule = sanitizeDailyScheduleState(appData.dailySchedule);
+    const schedule = appData.dailySchedule;
+    const { conflictMap, conflictMessages } = getDailyScheduleConflicts();
+    if (banner) {
+      if (conflictMessages.length > 0) {
+        banner.classList.remove("hidden");
+        banner.innerHTML = `⚠️ تنبيه تعارض حصص المعلمين (${toArabicDigits(conflictMessages.length)}):<br>` + conflictMessages.slice(0, 6).join(" — ");
+      } else {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
+      }
+    }
+    const staffShortMap = buildTeacherShortNamesMap(getEligibleStaffForDailySchedule());
+    const shortSubjects = ["إسلامية", "عربي", "E", "رياضيات", "اجتماعيات", "علوم", "أخلاقية", "فنية", "رياضة"];
+
+    let html = `<table class="daily-excel-table"><thead>`;
+    html += `<tr>`;
+    html += `<th class="day-col-th" rowspan="2"><span class="rotated-vertical-word">اليوم</span></th>`;
+    html += `<th class="lesson-col-th" rowspan="2"><span class="rotated-vertical-word">الدرس</span></th>`;
+    DAILY_CLASS_SLOTS.forEach(slot => {
+      html += `<th class="class-merged-th" colspan="2">${slot.label}</th>`;
+    });
+    html += `</tr><tr>`;
+    DAILY_CLASS_SLOTS.forEach(() => {
+      html += `<th class="sub-col-th">المادة</th><th class="teacher-col-th">المعلم</th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    DAILY_SCHEDULE_DAYS.forEach(day => {
+      DAILY_SCHEDULE_LESSONS.forEach((lessonNum, lIdx) => {
+        const isLastLessonOfDay = lIdx === DAILY_SCHEDULE_LESSONS.length - 1;
+        html += `<tr class="${isLastLessonOfDay ? "day-group-end" : ""}">`;
+        if (lIdx === 0) {
+          html += `<td class="day-merged-cell" rowspan="6"><span class="rotated-vertical-word">${day}</span></td>`;
+        }
+        html += `<td class="lesson-num-cell">${toArabicDigits(lessonNum)}</td>`;
+        DAILY_CLASS_SLOTS.forEach(slot => {
+          const cell = schedule[day][lessonNum][slot.key] || { subject: "", teacherId: "" };
+          const cKey = `${day}|${lessonNum}|${slot.key}`;
+          const hasConflict = Boolean(conflictMap[cKey]);
+          const lockCls = isDailyScheduleEditing ? "" : "locked-cell";
+          const conflictCls = hasConflict ? "conflict-cell" : "";
+          const disabledAttr = isDailyScheduleEditing ? "" : "disabled";
+
+          let subOpts = `<option value="">—</option>`;
+          shortSubjects.forEach(sub => {
+            const sel = cell.subject === sub ? " selected" : "";
+            subOpts += `<option value="${sub}"${sel}>${sub}</option>`;
+          });
+          if (cell.subject && !shortSubjects.includes(cell.subject)) {
+            subOpts += `<option value="${cell.subject}" selected>${cell.subject}</option>`;
+          }
+
+          let teacherOpts = `<option value="">—</option>`;
+          staffShortMap.items.forEach(item => {
+            const shortLabel = staffShortMap.mapById[item.id] || item.firstName;
+            const sel = cell.teacherId === item.id ? " selected" : "";
+            teacherOpts += `<option value="${item.id}"${sel}>${shortLabel}</option>`;
+          });
+
+          html += `<td>
+            <select class="daily-cell-select ${lockCls}" ${disabledAttr} onchange="updateDailyCell('${day}', ${lessonNum}, '${slot.key}', 'subject', this.value)">${subOpts}</select>
+          </td>`;
+          html += `<td>
+            <select class="daily-cell-select teacher-select ${conflictCls} ${lockCls}" ${disabledAttr} onchange="updateDailyCell('${day}', ${lessonNum}, '${slot.key}', 'teacherId', this.value)">${teacherOpts}</select>
+            ${hasConflict ? `<span class="conflict-flag">تعارض</span>` : ""}
+          </td>`;
+        });
+        html += `</tr>`;
+      });
+    });
+
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
   }
   function exportDailySchedulePdf() {
-    document.title = sanitizePdfFileName("جدول_الدروس_اليومية_الحدباء");
+    document.title = sanitizePdfFileName("جدول_الدروس_اليومية");
     document.body.classList.add("printing-daily-schedule");
     window.print();
   }
-  function buildDailyScheduleExportHtmlTable(forWord = false) {
+  function buildDailyScheduleExportRows() {
     appData.dailySchedule = sanitizeDailyScheduleState(appData.dailySchedule);
-    const shortMap = buildTeacherShortNamesMap(appData.staff || []);
-    const heading = `ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ${toArabicDigits(appData.settings.academicYear || "2026 - 2027")}`;
-    let tbl = `<table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma,Arial,sans-serif; font-size:${forWord ? "9pt" : "11px"}; width:100%;">`;
-    tbl += `<tr><td colspan="${2 + DAILY_CLASS_SLOTS.length * 2}" style="background:#1a5276; color:#ffffff; font-weight:bold; font-size:14px; padding:8px;">${heading}</td></tr>`;
-    tbl += `<tr><th rowspan="2" style="background:#1a5276; color:#fff;">اليوم</th><th rowspan="2" style="background:#1a5276; color:#fff;">الدرس</th>`;
+    const schedule = appData.dailySchedule;
+    const staffShortMap = buildTeacherShortNamesMap(getEligibleStaffForDailySchedule());
+    const row1 = ["اليوم", "الدرس"];
+    const row2 = ["", ""];
     DAILY_CLASS_SLOTS.forEach(slot => {
-      tbl += `<th colspan="2" style="background:#d4e6f1; color:#154360;">${slot.label}</th>`;
+      row1.push(slot.label, "");
+      row2.push("المادة", "المعلم");
     });
-    tbl += `</tr><tr>`;
-    DAILY_CLASS_SLOTS.forEach(() => {
-      tbl += `<th style="background:#d4e6f1; color:#154360;">المادة</th><th style="background:#eaf2f8; color:#1a5276;">المعلم</th>`;
-    });
-    tbl += `</tr>`;
+    const bodyRows = [];
     DAILY_SCHEDULE_DAYS.forEach(day => {
-      DAILY_SCHEDULE_LESSONS.forEach((lessonNum, idx) => {
-        tbl += `<tr>`;
-        if (idx === 0) {
-          tbl += `<td rowspan="${DAILY_SCHEDULE_LESSONS.length}" style="background:#eef5fb; font-weight:bold; color:#1a5276;">${day}</td>`;
-        }
-        tbl += `<td style="background:#f8fafc; font-weight:bold;">${toArabicDigits(lessonNum)}</td>`;
+      DAILY_SCHEDULE_LESSONS.forEach(lessonNum => {
+        const r = [day, toArabicDigits(lessonNum)];
         DAILY_CLASS_SLOTS.forEach(slot => {
-          const cell = appData.dailySchedule[day][lessonNum][slot.key] || { subject: "", teacherId: "" };
-          const tLabel = cell.teacherId ? (shortMap.mapById[cell.teacherId] || "") : "";
-          tbl += `<td>${cell.subject || ""}</td><td>${tLabel}</td>`;
+          const cell = schedule[day][lessonNum][slot.key] || { subject: "", teacherId: "" };
+          const tName = cell.teacherId ? (staffShortMap.mapById[cell.teacherId] || "") : "";
+          r.push(cell.subject || "", tName);
         });
-        tbl += `</tr>`;
+        bodyRows.push(r);
       });
     });
-    tbl += `</table>`;
-    return tbl;
+    return { row1, row2, bodyRows };
   }
   function exportDailyScheduleExcel() {
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body dir="rtl">${buildDailyScheduleExportHtmlTable(false)}</body></html>`;
+    const { row1, row2, bodyRows } = buildDailyScheduleExportRows();
+    const title = `ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ${toArabicDigits(appData.settings.academicYear || "2026 - 2027")}`;
+    let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body dir="rtl">
+        <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma,Arial,sans-serif;">
+          <tr><td colspan="${row1.length}" style="background:#1a5276; color:#fff; font-weight:bold; font-size:15px;">${title}</td></tr>
+          <tr style="background:#d4e6f1; font-weight:bold;">${row1.map(c => `<td>${c}</td>`).join("")}</tr>
+          <tr style="background:#eaf2f8; font-weight:bold;">${row2.map(c => `<td>${c}</td>`).join("")}</tr>
+          ${bodyRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}
+        </table>
+      </body></html>`;
     const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -5985,7 +6071,18 @@
     showToast("تم تصدير جدول الدروس اليومية بصيغة إكسل ✅");
   }
   function exportDailyScheduleWord() {
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><style>@page { size: A4 landscape; margin: 1cm; }</style></head><body dir="rtl">${buildDailyScheduleExportHtmlTable(true)}</body></html>`;
+    const { row1, row2, bodyRows } = buildDailyScheduleExportRows();
+    const title = `ادارة مدرسة الحدباء الابتدائية - جدول الدروس اليومية للعام الدراسي ${toArabicDigits(appData.settings.academicYear || "2026 - 2027")}`;
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body dir="rtl">
+        <h3 style="text-align:center; font-family:Tahoma,Arial,sans-serif;">${title}</h3>
+        <table border="1" style="border-collapse:collapse; width:100%; text-align:center; font-family:Tahoma,Arial,sans-serif; font-size:9pt;">
+          <tr style="background:#d4e6f1; font-weight:bold;">${row1.map(c => `<td>${c}</td>`).join("")}</tr>
+          <tr style="background:#eaf2f8; font-weight:bold;">${row2.map(c => `<td>${c}</td>`).join("")}</tr>
+          ${bodyRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}
+        </table>
+      </body></html>`;
     const blob = new Blob(["\ufeff" + html], { type: "application/msword;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -5995,41 +6092,10 @@
     URL.revokeObjectURL(url);
     showToast("تم تصدير جدول الدروس اليومية بصيغة وورد ✅");
   }
-  function exportBackup() {
-    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `نسخة_احتياطية_الحدباء_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("تم تصدير النسخة الاحتياطية ✅");
-  }
-  function importBackup(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const parsed = sanitizeIncomingData(JSON.parse(e.target.result));
-        if (!parsed) {
-          alert("ملف النسخة الاحتياطية غير صالح.");
-          return;
-        }
-        appData = parsed;
-        persistData();
-        applyWorkspaceState();
-        showToast("تم استيراد النسخة الاحتياطية ومزامنتها سحابياً ✅");
-      } catch (err) {
-        alert("تعذر قراءة ملف JSON.");
-      }
-    };
-    reader.readAsText(file);
-  }
-  // تهيئة التشغيل
-  renderSettingsUI();
-  applyWorkspaceState();
-  initFirebaseCloudSync();
+  (function bootApp() {
+    applyWorkspaceState();
+    initFirebaseCloudSync();
+  })();
 </script>
 </body>
 </html>
